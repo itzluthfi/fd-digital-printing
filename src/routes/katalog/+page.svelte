@@ -2,6 +2,8 @@
 	import {
 		ArrowLeft,
 		ArrowRight,
+		ChevronLeft,
+		ChevronRight,
 		Clock,
 		Cpu,
 		Layers,
@@ -56,6 +58,15 @@
 		}
 		return Array.from(map.entries()).map(([category, items]) => ({ category, items }));
 	});
+
+	let shelfEls = $state<Record<string, HTMLDivElement | null>>({});
+
+	function scrollShelf(category: string, dir: 'left' | 'right') {
+		const el = shelfEls[category];
+		if (!el) return;
+		const offset = dir === 'left' ? -460 : 460;
+		el.scrollBy({ left: offset, behavior: 'smooth' });
+	}
 
 	const SATUAN_SINGKAT: Record<string, string> = {
 		meter: '/m²',
@@ -307,10 +318,33 @@
 							</button>
 						</div>
 
-						<div class="flex gap-3.5 sm:gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar">
-							{#each group.items as item}
-								{@render productCard(item, true)}
-							{/each}
+						<div class="relative group/shelf">
+							<button
+								type="button"
+								aria-label={`Geser kiri ${group.category}`}
+								onclick={() => scrollShelf(group.category, 'left')}
+								class="hidden sm:flex absolute -left-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 shadow-md opacity-0 group-hover/shelf:opacity-100 hover:border-blue-600 hover:text-blue-600 transition cursor-pointer"
+							>
+								<ChevronLeft class="h-4 w-4" />
+							</button>
+
+							<div
+								bind:this={shelfEls[group.category]}
+								class="flex gap-3.5 sm:gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar scroll-smooth"
+							>
+								{#each group.items as item}
+									{@render productCard(item, true)}
+								{/each}
+							</div>
+
+							<button
+								type="button"
+								aria-label={`Geser kanan ${group.category}`}
+								onclick={() => scrollShelf(group.category, 'right')}
+								class="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 shadow-md opacity-0 group-hover/shelf:opacity-100 hover:border-blue-600 hover:text-blue-600 transition cursor-pointer"
+							>
+								<ChevronRight class="h-4 w-4" />
+							</button>
 						</div>
 					</section>
 				{/each}
