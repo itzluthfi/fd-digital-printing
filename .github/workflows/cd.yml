@@ -1,13 +1,6 @@
 name: CD
 
-# Deploy otomatis ke VPS setiap push ke main.
-# Job ini skip halus sampai 3 secret di bawah diisi di
-# GitHub → Settings → Secrets and variables → Actions.
-# Lihat README bagian "CI/CD" untuk cara setup VPS.
-#
-# Catatan: GitHub menolak `secrets` di `if:` level job, jadi secret
-# dipetakan dulu ke `env:` lalu step di-gate pakai `env.`.
-
+# Deploy otomatis ke VPS (Docker container dari GHCR) setiap push ke main.
 on:
   push:
     branches: [main]
@@ -19,7 +12,7 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
     steps:
-      - name: Deploy via SSH
+      - name: Deploy via SSH (Docker GHCR)
         if: ${{ env.SSH_HOST != '' }}
         uses: appleboy/ssh-action@v1
         env:
@@ -35,45 +28,31 @@ jobs:
           envs: ACTOR,BRANCH,REPO,COMMIT_SHA
           script: |
             set -e
-            cd /opt/fd-digital-printing
+            mkdir -p /opt/fd-digital-printing/data
 
-            # 1. Catat commit aktif saat ini untuk pengamanan rollback
-            PREV_COMMIT=$(git rev-parse HEAD)
-            echo "Commit sebelum update: $PREV_COMMIT"
-
-            # 2. Backup database atomic (VACUUM INTO) sebelum update
-            bun run db:backup || cp data/app.db "/backup/fd/app-fallback-$(date +%F-%H%M).db" || true
-
-            # 3. Pull kode terbaru & bangun aplikasi
-            git config --global --add safe.directory /opt/fd-digital-printing || true
-            git pull origin "$BRANCH"
-            NEW_COMMIT=$(git rev-parse --short HEAD)
-            COMMIT_MSG=$(git log -1 --pretty=format:'%s')
-
-            bun install --frozen-lockfile
-            bun run db:push
-            bun run build
-
-            # 4. Restart service
-            sudo systemctl restart fd-printing
-
-            # 5. Tarik image resmi dari Container Registry (GHCR) atau fallback build
-            echo "Memperbarui Docker Image di VPS dari GHCR..."
-            if sudo docker pull ghcr.io/itzluthfi/fd-digital-printing:latest; then
-              sudo docker tag ghcr.io/itzluthfi/fd-digital-printing:latest fd-printing:v1.0 || true
-              sudo docker tag ghcr.io/itzluthfi/fd-digital-printing:latest fd-printing:latest || true
-              echo "Berhasil memperbarui image dari GitHub Container Registry."
-            else
-              echo "Fallback: Membangun image lokal di VPS..."
-              sudo docker build -t fd-printing:latest -t fd-printing:v1.0 . || true
+            # 1. Backup database SQLite sebelum update
+            if [ -f /opt/fd-digital-printing/data/app.db ]; then
+              mkdir -p /backup/fd
+              cp /opt/fd-digital-printing/data/app.db "/backup/fd/app-fallback-$(date +%F-%H%M).db" || true
             fi
 
-            # 6. Deteksi port aplikasi dari .env (default 3000)
-            APP_PORT=$(grep -E '^PORT=' .env 2>/dev/null | cut -d '=' -f2 | tr -d ' "' || echo "")
-            APP_PORT=${APP_PORT:-3000}
-            echo "Memverifikasi healthcheck di port $APP_PORT..."
+            # 2. Catat image ID aktif untuk rollback
+            PREV_IMAGE=$(docker inspect --format='{{.Image}}' fd_printing_app 2>/dev/null || echo "")
 
-            # 6. Polling HTTP Healthcheck (hingga 15 detik)
+            # 3. Tarik image terbaru dari GHCR & jalankan container
+            IMAGE="ghcr.io/itzluthfi/fd-digital-printing:latest"
+            docker pull "$IMAGE"
+            docker rm -f fd_printing_app 2>/dev/null || true
+            docker run -d \
+              --name fd_printing_app \
+              --restart unless-stopped \
+              -p 127.0.0.1:3006:3000 \
+              --env-file /opt/fd-digital-printing/.env \
+              -v /opt/fd-digital-printing/data:/app/data \
+              "$IMAGE"
+
+            # 4. Polling HTTP Healthcheck (hingga 15 detik)
+            APP_PORT=3006
             HEALTHY=0
             for i in {1..15}; do
               if curl -s -f "http://127.0.0.1:${APP_PORT}/api/health" > /dev/null 2>&1; then
@@ -83,41 +62,27 @@ jobs:
               sleep 1
             done
 
-            # 7. Penanganan status & Auto-Rollback
+            # 5. Penanganan status & Auto-Rollback
             if [ "$HEALTHY" -eq 1 ]; then
-              echo "✅ DEPLOY OK: Server sehat & responsif di port $APP_PORT."
-              bun run deploy:notify \
-                --status=success \
-                --actor="$ACTOR" \
-                --branch="$BRANCH" \
-                --repo="$REPO" \
-                --sha="$NEW_COMMIT" \
-                --commit="$NEW_COMMIT - $COMMIT_MSG" \
-                --port="$APP_PORT" || true
+              echo "✅ DEPLOY OK: Container fd_printing_app sehat di port $APP_PORT."
+              docker image prune -f >/dev/null 2>&1 || true
             else
-              echo "❌ DEPLOY GAGAL: Healthcheck tidak merespons di port $APP_PORT! Memulai auto-rollback..."
-              SERVICE_LOGS=$(sudo journalctl -u fd-printing -n 12 --no-pager 2>/dev/null || echo "Log tidak tersedia")
-              bun run deploy:notify \
-                --status=failed \
-                --actor="$ACTOR" \
-                --branch="$BRANCH" \
-                --repo="$REPO" \
-                --sha="$NEW_COMMIT" \
-                --prev="$PREV_COMMIT" \
-                --commit="$NEW_COMMIT - $COMMIT_MSG" \
-                --error="Healthcheck tidak merespons (HTTP timeout 15 detik) di port $APP_PORT" \
-                --log="$SERVICE_LOGS" \
-                --rollback=true || true
-
-              # Auto-Rollback ke commit sebelumnya
-              git checkout "$PREV_COMMIT"
-              bun install --frozen-lockfile
-              bun run build
-              sudo systemctl restart fd-printing
-              echo "⚠️ Telah di-rollback ke commit sebelumnya: $PREV_COMMIT"
+              echo "❌ DEPLOY GAGAL: Healthcheck timeout di port $APP_PORT!"
+              docker logs --tail 20 fd_printing_app || true
+              if [ -n "$PREV_IMAGE" ]; then
+                docker rm -f fd_printing_app 2>/dev/null || true
+                docker run -d \
+                  --name fd_printing_app \
+                  --restart unless-stopped \
+                  -p 127.0.0.1:3006:3000 \
+                  --env-file /opt/fd-digital-printing/.env \
+                  -v /opt/fd-digital-printing/data:/app/data \
+                  "$PREV_IMAGE"
+                echo "⚠️ Rollback ke image sebelumnya: $PREV_IMAGE"
+              fi
               exit 1
             fi
 
       - name: Deploy dilewati (secret belum diisi)
         if: ${{ env.SSH_HOST == '' }}
-        run: echo "SSH_HOST belum diisi di GitHub Secrets — deploy dilewati. Lihat README bagian CI/CD."
+        run: echo "SSH_HOST belum diisi di GitHub Secrets — deploy dilewati."
