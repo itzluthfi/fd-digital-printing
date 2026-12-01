@@ -146,97 +146,43 @@
 
 	<main>
 		<!-- ======================================================== -->
-		<!-- 1. HERO SPLIT BANNER BESAR (ALA PRINTKU)                 -->
+		<!-- 1. HERO FULL BANNER                                      -->
 		<!-- ======================================================== -->
 		<section id="atas" class="pt-5 pb-8 sm:pt-7 sm:pb-10 bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800">
-			<div class="mx-auto max-w-7xl px-4 space-y-4">
-				<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-					<!-- Banner Utama Besar (Kiri, 8 Cols) -->
-					<div class="lg:col-span-8 relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-900 min-h-[260px] sm:min-h-[340px] flex items-end shadow-sm group">
-						<img
-							src="/banner-avatar.png"
-							alt="Workshop FD Digital Printing"
-							class="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-103"
-							loading="eager"
-						/>
-						<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-						<div class="relative z-10 p-5 sm:p-8 max-w-2xl space-y-3">
-							<h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-								Percetakan Digital Cepat <span class="text-[#38c8ff]">di Waru, Sidoarjo</span>
-							</h1>
-							<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-								{data.deskripsi.ringkasan}
-							</p>
-							<div class="pt-1 flex flex-wrap items-center gap-2.5">
-								<a
-									href="/katalog"
-									class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md transition active:scale-95"
-								>
-									<ShoppingCart class="h-4 w-4" />
-									<span>Pesan Cetak Online</span>
-								</a>
-								<a
-									href={WA_UMUM}
-									target="_blank"
-									rel="noopener"
-									class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition active:scale-95"
-								>
-									<WhatsappIcon class="h-4 w-4" />
-									<span>WhatsApp</span>
-								</a>
-							</div>
+			<div class="mx-auto max-w-7xl px-4">
+				<div class="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-900 min-h-[280px] sm:min-h-[360px] flex items-end shadow-sm group">
+					<img
+						src="/banner-avatar.png"
+						alt="Workshop FD Digital Printing"
+						class="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-103"
+						loading="eager"
+					/>
+					<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
+					<div class="relative z-10 p-6 sm:p-10 max-w-2xl space-y-3">
+						<h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+							Percetakan Digital Cepat <span class="text-[#38c8ff]">di Waru, Sidoarjo</span>
+						</h1>
+						<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+							{data.deskripsi.ringkasan}
+						</p>
+						<div class="pt-1 flex flex-wrap items-center gap-2.5">
+							<a
+								href="/katalog"
+								class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md transition active:scale-95"
+							>
+								<ShoppingCart class="h-4 w-4" />
+								<span>Pesan Cetak Online</span>
+							</a>
+							<a
+								href={WA_UMUM}
+								target="_blank"
+								rel="noopener"
+								class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition active:scale-95"
+							>
+								<WhatsappIcon class="h-4 w-4" />
+								<span>WhatsApp</span>
+							</a>
 						</div>
-					</div>
-
-					<!-- 2 Promo Banner Samping (Kanan, 4 Cols) -->
-					<div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-						<a
-							href="/katalog"
-							class="rounded-2xl bg-blue-600 hover:bg-blue-700 p-5 text-white flex flex-col justify-between transition shadow-sm group"
-						>
-							<div>
-								<span class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Outdoor & Indoor</span>
-								<h2 class="mt-1 text-lg font-black leading-snug">Cetak Spanduk & Baliho</h2>
-								<p class="mt-1 text-xs text-blue-100">Bisa ditunggu / kilat. Harga mulai per meter transparan.</p>
-							</div>
-							<span class="mt-3 inline-flex items-center gap-1 text-xs font-bold group-hover:translate-x-1 transition-transform">
-								Buka Katalog <ArrowRight class="h-3.5 w-3.5" />
-							</span>
-						</a>
-
-						<a
-							href="/katalog"
-							class="rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 border border-slate-800 dark:border-slate-700 p-5 text-white flex flex-col justify-between transition shadow-sm group"
-						>
-							<div>
-								<span class="text-[10px] font-bold uppercase tracking-wider text-[#38c8ff]">Stiker & Brosur A3+</span>
-								<h2 class="mt-1 text-lg font-black leading-snug">Tanpa Minimal Order</h2>
-								<p class="mt-1 text-xs text-slate-300">Pesan mulai 1 lembar. Buka setiap hari s/d 02.00 WIB.</p>
-							</div>
-							<span class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#38c8ff] group-hover:translate-x-1 transition-transform">
-								Order Sekarang <ArrowRight class="h-3.5 w-3.5" />
-							</span>
-						</a>
-					</div>
-				</div>
-
-				<!-- Baris Fakta Ringkas -->
-				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-					<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 flex items-center justify-between">
-						<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Berdiri Sejak</span>
-						<span class="text-sm font-black text-blue-600">{data.company.tahunBerdiri}</span>
-					</div>
-					<a href="#mesin" class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 flex items-center justify-between hover:border-blue-600 transition">
-						<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Mesin Cetak</span>
-						<span class="text-sm font-black text-blue-600">{data.daftarMesin.length} Unit</span>
-					</a>
-					<a href="/katalog" class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 flex items-center justify-between hover:border-blue-600 transition">
-						<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Produk Cetak</span>
-						<span class="text-sm font-black text-blue-600">{data.items.length}+ Item</span>
-					</a>
-					<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 flex items-center justify-between">
-						<span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jam Buka</span>
-						<span class="text-sm font-black text-blue-600">s/d 02.00</span>
 					</div>
 				</div>
 			</div>
@@ -282,6 +228,46 @@
 						>
 							Sejarah (Est. 2018)
 						</button>
+					</div>
+				</div>
+
+				<!-- Baris Fakta Ringkas Ber-Ikon -->
+				<div class="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+					<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-3 flex items-center gap-3">
+						<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600">
+							<Calendar class="h-4 w-4" />
+						</div>
+						<div class="min-w-0">
+							<span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Berdiri Sejak</span>
+							<span class="block text-sm font-black text-slate-900 dark:text-white">{data.company.tahunBerdiri}</span>
+						</div>
+					</div>
+					<a href="#mesin" class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-3 flex items-center gap-3 hover:border-blue-600 transition group">
+						<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600">
+							<Cpu class="h-4 w-4" />
+						</div>
+						<div class="min-w-0">
+							<span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Mesin Cetak</span>
+							<span class="block text-sm font-black text-blue-600 group-hover:underline">{data.daftarMesin.length} Unit →</span>
+						</div>
+					</a>
+					<a href="/katalog" class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-3 flex items-center gap-3 hover:border-blue-600 transition group">
+						<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600">
+							<ShoppingBag class="h-4 w-4" />
+						</div>
+						<div class="min-w-0">
+							<span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Produk Cetak</span>
+							<span class="block text-sm font-black text-blue-600 group-hover:underline">{data.items.length}+ Item →</span>
+						</div>
+					</a>
+					<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-3 flex items-center gap-3">
+						<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600">
+							<Clock class="h-4 w-4" />
+						</div>
+						<div class="min-w-0">
+							<span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">Jam Buka</span>
+							<span class="block text-sm font-black text-slate-900 dark:text-white">s/d 02.00 WIB</span>
+						</div>
 					</div>
 				</div>
 
