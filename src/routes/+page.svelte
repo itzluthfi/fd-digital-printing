@@ -165,24 +165,6 @@
 						<p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
 							{data.deskripsi.ringkasan}
 						</p>
-						<div class="pt-1 flex flex-wrap items-center gap-2.5">
-							<a
-								href="/katalog"
-								class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md transition active:scale-95"
-							>
-								<ShoppingCart class="h-4 w-4" />
-								<span>Pesan Cetak Online</span>
-							</a>
-							<a
-								href={WA_UMUM}
-								target="_blank"
-								rel="noopener"
-								class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition active:scale-95"
-							>
-								<WhatsappIcon class="h-4 w-4" />
-								<span>WhatsApp</span>
-							</a>
-						</div>
 					</div>
 				</div>
 			</div>
