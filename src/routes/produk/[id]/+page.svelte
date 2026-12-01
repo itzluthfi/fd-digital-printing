@@ -34,7 +34,7 @@
 	import GuestOrderModal from '#lib/components/GuestOrderModal.svelte';
 	import { saveGuestOrder } from '#lib/guest-orders';
 	import { cart } from '#lib/cart.svelte';
-	import { getProductGallery, getProductSpecs } from '#lib/products';
+	import { getProductGallery, getProductSpecs, getWholesaleTiers, calculateTieredPrice } from '#lib/products';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -53,6 +53,21 @@
 	let lebar = $state(1);
 	let qty = $state(1);
 	let selectedFinishing = $state('');
+	let selectedExtraFinishings = $state<string[]>([]);
+
+	function toggleExtraFinishing(opt: string) {
+		if (selectedExtraFinishings.includes(opt)) {
+			selectedExtraFinishings = selectedExtraFinishings.filter((f) => f !== opt);
+		} else {
+			selectedExtraFinishings = [...selectedExtraFinishings, opt];
+		}
+	}
+
+	const combinedFinishing = $derived(
+		[selectedFinishing, ...selectedExtraFinishings.filter((f) => f !== selectedFinishing)]
+			.filter(Boolean)
+			.join(' + ')
+	);
 
 	$effect(() => {
 		if (specs.finishingOptions.length > 0 && !selectedFinishing) {
@@ -169,16 +184,20 @@
 	const rupiah = (n: number) =>
 		'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-	// Hitung Total Real-time
-	const calculatedTotal = $derived.by(() => {
+	// Hitung Total Real-time dengan Harga Grosir Otomatis
+	const effectiveQty = $derived.by(() => {
 		if (isMeter) {
 			const p = Math.max(0.1, panjang);
 			const l = Math.max(0.1, lebar);
 			const luasM2 = Math.max(1, p * l);
-			return Math.round(data.item.price * luasM2 * qty);
+			return luasM2 * qty;
 		}
-		return Math.round(data.item.price * qty);
+		return qty;
 	});
+
+	const wholesaleTiers = $derived(getWholesaleTiers(data.item.price, data.item.unit));
+	const tieredPricing = $derived(calculateTieredPrice(data.item.price, data.item.unit, effectiveQty));
+	const calculatedTotal = $derived(tieredPricing.total);
 
 	const SATUAN_SINGKAT: Record<string, string> = {
 		meter: '/m²',
@@ -202,7 +221,7 @@
 			`Halo FD Digital Printing, saya mau pesan:\n\n` +
 			`• Produk: *${data.item.name}*\n` +
 			dimensiText +
-			(selectedFinishing ? `• Finishing: ${selectedFinishing}\n` : '') +
+			(combinedFinishing ? `• Finishing: ${combinedFinishing}\n` : '') +
 			`• Estimasi Total: *${rupiah(calculatedTotal)}*\n\n` +
 			`Data Pemesan:\n` +
 			`• Nama: ${nama || '(Belum diisi)'}\n` +
@@ -263,7 +282,7 @@
 					email,
 					fileUrl,
 					notes,
-					finishing: selectedFinishing,
+					finishing: combinedFinishing,
 					panjang,
 					lebar,
 					qty,
@@ -329,7 +348,7 @@
 			panjang: isMeter ? panjang : undefined,
 			lebar: isMeter ? lebar : undefined,
 			qty,
-			finishing: selectedFinishing,
+			finishing: combinedFinishing,
 			fileUrl,
 			notes,
 			subtotal: calculatedTotal,
@@ -353,7 +372,7 @@
 			panjang: isMeter ? panjang : undefined,
 			lebar: isMeter ? lebar : undefined,
 			qty,
-			finishing: selectedFinishing,
+			finishing: combinedFinishing,
 			fileUrl,
 			notes,
 			subtotal: calculatedTotal,
@@ -900,9 +919,59 @@
 								</div>
 							{/if}
 
-							<input type="hidden" name="finishing" value={selectedFinishing} />
+							<input type="hidden" name="finishing" value={combinedFinishing} />
+
+							{#if specs.finishingOptions.length > 1}
+								<div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+									<span class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+										Tambahan Finishing (Opsional - Bisa Pilih Lebih dari 1):
+									</span>
+									<div class="flex flex-wrap gap-1.5">
+										{#each specs.finishingOptions.filter((o) => o !== selectedFinishing) as extraOpt}
+											{@const active = selectedExtraFinishings.includes(extraOpt)}
+											<button
+												type="button"
+												onclick={() => toggleExtraFinishing(extraOpt)}
+												class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer {active
+													? 'bg-blue-600 text-white border-blue-600'
+													: 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500'}"
+											>
+												{#if active}
+													<Check class="h-3 w-3" />
+												{/if}
+												<span>{extraOpt}</span>
+											</button>
+										{/each}
+									</div>
+								</div>
+							{/if}
 						</div>
 					{/if}
+
+					<!-- Tabel Harga Grosir (Printku Style) -->
+					<div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+						<div class="flex items-center justify-between mb-1.5">
+							<span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Harga Grosir</span>
+							{#if tieredPricing.discountPercent > 0}
+								<span class="rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-bold">
+									Hemat {tieredPricing.discountPercent}%
+								</span>
+							{/if}
+						</div>
+						<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+							{#each wholesaleTiers as tier}
+								{@const isCurrent = tieredPricing.discountPercent === tier.discountPercent}
+								<div class="rounded-lg border p-2 text-center transition {isCurrent
+									? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40'
+									: 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'}">
+									<span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">{tier.label}</span>
+									<span class="block text-xs font-black {isCurrent ? 'text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'}">
+										{rupiah(tier.unitPrice)}
+									</span>
+								</div>
+							{/each}
+						</div>
+					</div>
 					</div>
 
 					<!-- Step 2: Data Pemesan & File (Ringkas & Jelas) -->

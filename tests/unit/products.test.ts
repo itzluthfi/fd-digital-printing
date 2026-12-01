@@ -6,7 +6,9 @@ import {
 	getProductSlug,
 	getProductUrl,
 	getProductSpecs,
-	getProductGallery
+	getProductGallery,
+	getWholesaleTiers,
+	calculateTieredPrice
 } from '../../src/lib/products';
 
 describe('Products & Catalog Helpers (Unit Test)', () => {
@@ -80,6 +82,27 @@ describe('Products & Catalog Helpers (Unit Test)', () => {
 				imageUrl: '/custom-image.webp'
 			});
 			expect(gallery[0]).toBe('/custom-image.webp');
+		});
+	});
+
+	describe('getWholesaleTiers() & calculateTieredPrice()', () => {
+		it('menghasilkan 4 tingkatan harga grosir dengan diskon bertahap', () => {
+			const tiers = getWholesaleTiers(10000, 'lembar');
+			expect(tiers).toHaveLength(4);
+			expect(tiers[0].unitPrice).toBe(10000);
+			expect(tiers[1].unitPrice).toBe(9500);
+			expect(tiers[2].unitPrice).toBe(9000);
+			expect(tiers[3].unitPrice).toBe(8500);
+		});
+
+		it('menghitung total harga grosir otomatis sesuai kuantitas', () => {
+			const normal = calculateTieredPrice(10000, 'lembar', 5);
+			expect(normal.discountPercent).toBe(0);
+			expect(normal.total).toBe(50000);
+
+			const grosir10 = calculateTieredPrice(10000, 'lembar', 15);
+			expect(grosir10.discountPercent).toBe(5);
+			expect(grosir10.total).toBe(142500);
 		});
 	});
 });

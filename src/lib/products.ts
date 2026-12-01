@@ -44,6 +44,52 @@ export type ProductSpecs = {
 	instruksi: string;
 };
 
+export type WholesaleTier = {
+	minQty: number;
+	maxQty: number | null;
+	discountPercent: number;
+	unitPrice: number;
+	label: string;
+};
+
+/**
+ * Menghasilkan daftar tingkatan harga grosir otomatis berdasarkan harga dasar produk.
+ */
+export function getWholesaleTiers(basePrice: number, unit: string): WholesaleTier[] {
+	const unitLabel = unit === 'meter' ? 'm²' : unit;
+	const tiers = [
+		{ minQty: 1, maxQty: 9, discountPercent: 0 },
+		{ minQty: 10, maxQty: 49, discountPercent: 5 },
+		{ minQty: 50, maxQty: 99, discountPercent: 10 },
+		{ minQty: 100, maxQty: null, discountPercent: 15 }
+	];
+
+	return tiers.map((t) => ({
+		...t,
+		unitPrice: Math.round(basePrice * (1 - t.discountPercent / 100)),
+		label: t.maxQty ? `${t.minQty} - ${t.maxQty} ${unitLabel}` : `${t.minQty}+ ${unitLabel}`
+	}));
+}
+
+/**
+ * Menghitung harga satuan efektif dan total harga setelah diskon grosir.
+ */
+export function calculateTieredPrice(
+	basePrice: number,
+	unit: string,
+	effectiveQty: number
+): { unitPrice: number; discountPercent: number; total: number } {
+	const tiers = getWholesaleTiers(basePrice, unit);
+	const qty = Math.max(1, effectiveQty);
+	const active =
+		tiers.find((t) => qty >= t.minQty && (t.maxQty === null || qty <= t.maxQty)) ?? tiers[0];
+	return {
+		unitPrice: active.unitPrice,
+		discountPercent: active.discountPercent,
+		total: Math.round(active.unitPrice * qty)
+	};
+}
+
 export function getProductSpecs(name: string): ProductSpecs {
 	const n = name.toLowerCase();
 

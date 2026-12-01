@@ -65,7 +65,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		if (!vNotes.valid) return json({ success: false, message: vNotes.error }, { status: 400 });
 		const notes = vNotes.value ?? '';
 
-		const vFinishing = validateText(body.finishing, { fieldName: 'Finishing', maxLength: 100, required: false, disallowHtml: true });
+		const vFinishing = validateText(body.finishing, { fieldName: 'Finishing', maxLength: 250, required: false, disallowHtml: true });
 		if (!vFinishing.valid) return json({ success: false, message: vFinishing.error }, { status: 400 });
 		const finishing = vFinishing.value ?? '';
 
