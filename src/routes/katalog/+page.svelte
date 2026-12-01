@@ -20,6 +20,7 @@
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import GuestOrderModal from '#lib/components/GuestOrderModal.svelte';
 	import { getProductImageUrl } from '#lib/products';
+	import { rupiah } from '#lib/format';
 	import { cart } from '#lib/cart.svelte';
 	import type { PageProps } from './$types';
 
@@ -43,9 +44,6 @@
 		})
 	);
 
-	const rupiah = (n: number) =>
-		'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
 	const SATUAN_SINGKAT: Record<string, string> = {
 		meter: '/m²',
 		pcs: '/pcs',
@@ -61,7 +59,7 @@
 </script>
 
 <svelte:head>
-	<title>E-Commerce & Toko Online Percetakan — FD Digital Printing</title>
+	<title>Katalog Produk & Order Online | FD Digital Printing</title>
 	<meta
 		name="description"
 		content="Toko Online & E-Commerce Resmi FD Digital Printing Sidoarjo: Belanja spanduk, banner outdoor, stiker label kemasan, brosur A3+, dan kartu nama dengan harga transparan dan bayar QRIS instan."
@@ -144,19 +142,19 @@
 
 	<main class="mx-auto max-w-7xl px-4 py-6 sm:py-10">
 		<!-- Store Hero / Banner -->
-		<div class="mb-8 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
+		<div class="mb-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-slate-900 dark:text-slate-100 shadow-xs relative overflow-hidden">
 			<div class="relative z-10 max-w-3xl">
 				<a
 					href="/"
-					class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline mb-2"
+					class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline mb-2"
 				>
-					<ArrowLeft class="h-3.5 w-3.5" /> Kembali ke Company Profile Utama
+					<ArrowLeft class="h-3.5 w-3.5" /> Beranda
 				</a>
 				<h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
 					Katalog Produk & Percetakan Online
 				</h1>
 				<p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-					Pilih produk percetakan, tentukan spesifikasi ukuran & finishing, dan pesan langsung secara online. Pembayaran instan dengan verifikasi otomatis.
+					Pilih bahan, atur ukuran atau jumlah, lalu bayar langsung via QRIS.
 				</p>
 				<div class="mt-4 flex flex-wrap items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
 					<span class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-slate-700 font-medium">
@@ -202,7 +200,29 @@
 		</div>
 
 		<!-- Product Cards Grid (E-Commerce Listings) -->
-		<div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+		{#if filteredItems.length === 0}
+			<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center">
+				<Search class="h-10 w-10 text-slate-400 mx-auto mb-3" />
+				<h3 class="text-base font-bold text-slate-900 dark:text-white">Produk tidak ditemukan</h3>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+					Coba kata kunci lain atau tampilkan semua kategori produk.
+				</p>
+				<button
+					type="button"
+					onclick={() => {
+						selectedCategory = 'Semua';
+						searchQuery = '';
+					}}
+					class="mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer"
+				>
+					Reset Filter
+				</button>
+			</div>
+		{:else}
+			<div class="mb-4 text-xs text-slate-500 dark:text-slate-400">
+				Menampilkan <strong class="text-slate-900 dark:text-white">{filteredItems.length}</strong> dari {data.items.length} produk
+			</div>
+			<div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
 			{#each filteredItems as item}
 				{@const photoUrl = getProductImageUrl(item)}
 				<div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-xs hover:border-[#2563eb]/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
@@ -254,7 +274,8 @@
 					</div>
 				</div>
 			{/each}
-		</div>
+			</div>
+		{/if}
 
 		<!-- Link to Machines & Company Profile -->
 		<div class="mt-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -263,8 +284,8 @@
 					<Cpu class="h-6 w-6" />
 				</div>
 				<div>
-					<h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Ingin Tahu Mesin yang Memproduksi Produk Ini?</h3>
-					<p class="text-xs text-slate-500">Lihat spesifikasi teknis, teknologi printhead, dan contoh hasil cetak mesin kami.</p>
+					<h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Cek Spesifikasi Mesin Cetak</h3>
+					<p class="text-xs text-slate-500 dark:text-slate-400">Lihat daftar mesin produksi, bahan yang didukung, dan contoh hasil cetaknya.</p>
 				</div>
 			</div>
 			<div class="flex items-center gap-2.5">
@@ -273,14 +294,14 @@
 					class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
 				>
 					<Cpu class="h-3.5 w-3.5" />
-					<span>Armada Mesin</span>
+					<span>Mesin Cetak</span>
 				</a>
 				<a
 					href="/"
 					class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-[#2563eb] transition"
 				>
 					<ArrowLeft class="h-3.5 w-3.5" />
-					<span>Company Profile</span>
+					<span>Beranda</span>
 				</a>
 			</div>
 		</div>

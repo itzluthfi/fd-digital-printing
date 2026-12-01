@@ -74,7 +74,7 @@
 </script>
 
 <svelte:head>
-	<title>Teknologi & Informasi Mesin Percetakan — FD Digital Printing</title>
+	<title>Daftar Mesin Cetak | FD Digital Printing</title>
 	<meta
 		name="description"
 		content="Pelajari spesifikasi lengkap armada mesin percetakan modern FD Digital Printing: Large Format Outdoor, Indoor Eco-Solvent, Production Press Laser, CNC Router, Cutting Plotter, Laminator, dan Continuous Seamer."
@@ -134,26 +134,12 @@
 	<main class="mx-auto max-w-7xl px-4 py-8 sm:py-12">
 		<!-- Breadcrumbs & Hero Title -->
 		<div class="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
-			<span class="block text-xs font-bold tracking-wider text-[#2563eb] uppercase">Kapasitas & Teknologi Produksi</span>
-			<h1 class="mt-1 text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-				Armada Mesin Percetakan Kami
+			<h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+				Daftar Mesin Cetak
 			</h1>
 			<p class="mt-2 text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-				Eksplorasi seluruh mesin cetak berstandar industri milik FD Digital Printing. Kami menghadirkan transparansi spesifikasi teknis, jenis bahan yang diproses, serta sampel hasil cetak nyata untuk menjamin kepuasan project Anda.
+				Spesifikasi mesin produksi, bahan yang didukung, dan contoh hasil cetak di workshop kami.
 			</p>
-
-			<!-- Quick Highlights Badges -->
-			<div class="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
-				<span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 shadow-2xs">
-					<Sparkles class="h-3.5 w-3.5 text-[#2563eb]" /> Terkalibrasi Warna Rutin
-				</span>
-				<span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 shadow-2xs">
-					<Zap class="h-3.5 w-3.5 text-amber-500" /> Siap Cetak Kilat & Partai Besar
-				</span>
-				<span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 shadow-2xs">
-					<ShieldCheck class="h-3.5 w-3.5 text-emerald-500" /> Maintenance Berkala
-				</span>
-			</div>
 		</div>
 
 		<!-- Filter & Search Controls -->
@@ -420,12 +406,12 @@
 		</div>
 
 		<!-- Bottom Banner CTA -->
-		<div class="mt-14 sm:mt-20 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
+		<div class="mt-14 sm:mt-20 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-slate-900 dark:text-slate-100 shadow-xs relative overflow-hidden">
 			<div class="relative z-10 max-w-2xl">
-				<span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Solusi Percetakan Andal</span>
-				<h2 class="mt-1 text-2xl sm:text-3xl font-black text-slate-900">Punya Spesifikasi Proyek Khusus?</h2>
-				<p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-					Tim teknis dan operator mesin FD Digital Printing siap membantu memilih jenis mesin, bahan baku paling tepat, dan uji sampel warna untuk proyek cetak Anda.
+				<span class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Konsultasi Cetak</span>
+				<h2 class="mt-1 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Butuh Cetak Ukuran atau Bahan Khusus?</h2>
+				<p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+					Operator kami siap membantu memilih jenis mesin, bahan, dan finishing yang paling pas untuk kebutuhan Anda.
 				</p>
 				<div class="mt-6 flex flex-wrap items-center gap-3">
 					<a
@@ -439,7 +425,7 @@
 					</a>
 					<a
 						href="/katalog"
-						class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-3 text-xs font-bold text-white backdrop-blur-xs transition active:scale-95"
+						class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-600 px-5 py-3 text-xs font-bold text-slate-800 dark:text-slate-200 transition active:scale-95"
 					>
 						<span>Buka Katalog Produk</span>
 					</a>

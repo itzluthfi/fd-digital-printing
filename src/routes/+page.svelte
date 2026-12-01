@@ -52,7 +52,7 @@
 </script>
 
 <svelte:head>
-	<title>Company Profile — FD Digital Printing Sidoarjo</title>
+	<title>FD Digital Printing | Percetakan Digital Waru, Sidoarjo</title>
 	<meta
 		name="description"
 		content="Company Profile Resmi FD Digital Printing Sidoarjo: Sentra percetakan digital profesional sejak 2018. Melayani cetak outdoor, indoor photo, laser press A3+, cutting stiker, dan pemesanan e-commerce online."
@@ -103,13 +103,13 @@
 					{/if}
 				</a>
 
-				<!-- BUTTON UTAMA MENUJU E-COMMERCE -->
+				<!-- BUTTON UTAMA MENUJU KATALOG & ORDER -->
 				<a
 					href="/katalog"
 					class="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#2563eb]/20 transition-all duration-200 hover:scale-102 active:scale-95 group"
 				>
 					<ShoppingCart class="h-4 w-4 transition-transform group-hover:scale-110" />
-					<span>E-Commerce Toko</span>
+					<span>Katalog & Order</span>
 					<ArrowRight class="h-3.5 w-3.5 hidden sm:inline-block transition-transform group-hover:translate-x-0.5" />
 				</a>
 
@@ -138,24 +138,17 @@
 
 	<main>
 		<!-- ======================================================== -->
-		<!-- 1. HERO SECTION: RINGKAS, POWERFUL, MODERN (FR-01)        -->
+		<!-- 1. HERO SECTION: RINGKAS, SPESIFIK, FAKTUAL              -->
 		<!-- ======================================================== -->
 		<section id="atas" class="relative overflow-hidden pt-8 pb-10 sm:pt-12 sm:pb-14 bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800">
-			<div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-blue-600/10 blur-3xl rounded-full"></div>
-
 			<div class="mx-auto max-w-7xl px-4 relative z-10">
 				<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 					<!-- Hero Copy -->
 					<div class="lg:col-span-7 space-y-4 text-center lg:text-left">
-						<div class="inline-flex items-center gap-2 rounded-full border border-[#2563eb]/30 bg-blue-600/10 px-3.5 py-1 text-xs font-bold text-blue-600 dark:text-[#38c8ff]">
-							<Building2 class="h-3.5 w-3.5" />
-							<span>COMPANY PROFILE RESMI — EST. {data.company.tahunBerdiri}</span>
-						</div>
-
 						<h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12]">
-							Mitra Percetakan Digital <br />
+							Percetakan Digital Cepat <br />
 							<span class="text-blue-600 dark:text-[#38c8ff]">
-								Terdepan & Terpercaya
+								di Waru, Sidoarjo
 							</span>
 						</h1>
 
@@ -170,7 +163,7 @@
 								class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-[#2563eb]/20 transition hover:scale-102 active:scale-95 group"
 							>
 								<ShoppingCart class="h-4 w-4" />
-								<span>Kunjungi E-Commerce & Order</span>
+								<span>Pesan Cetak Online</span>
 								<ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
 							</a>
 
@@ -179,7 +172,7 @@
 								class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 hover:border-[#2563eb] transition active:scale-95"
 							>
 								<Cpu class="h-4 w-4 text-blue-600" />
-								<span>Armada Mesin</span>
+								<span>Mesin Cetak</span>
 							</a>
 
 							<a
@@ -212,19 +205,29 @@
 								loading="eager"
 							/>
 							<div class="absolute inset-x-0 bottom-0 bg-slate-950/80 p-4 text-white">
-								<h3 class="text-sm sm:text-base font-bold text-white">Sentra Produksi Percetakan Modern</h3>
+								<h3 class="text-sm sm:text-base font-bold text-white">Workshop FD Digital Printing</h3>
 								<p class="text-[11px] text-slate-300 mt-0.5">{data.company.alamatLengkap}</p>
 							</div>
 						</div>
 
-						<!-- Compact Stats Grid -->
+						<!-- Compact Stats Grid (Data Riil Sistem) -->
 						<div class="grid grid-cols-4 gap-2">
-							{#each data.deskripsi.statistik as stat}
-								<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
-									<span class="block text-base sm:text-lg font-black text-blue-600">{stat.angka}</span>
-									<span class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mt-0.5 leading-tight">{stat.label}</span>
-								</div>
-							{/each}
+							<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
+								<span class="block text-base sm:text-lg font-black text-blue-600">{data.company.tahunBerdiri}</span>
+								<span class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mt-0.5 leading-tight">Berdiri Sejak</span>
+							</div>
+							<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
+								<span class="block text-base sm:text-lg font-black text-blue-600">{data.daftarMesin.length}</span>
+								<span class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mt-0.5 leading-tight">Mesin Cetak</span>
+							</div>
+							<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
+								<span class="block text-base sm:text-lg font-black text-blue-600">{data.items.length}+</span>
+								<span class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mt-0.5 leading-tight">Produk Cetak</span>
+							</div>
+							<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
+								<span class="block text-base sm:text-lg font-black text-blue-600">02.00</span>
+								<span class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mt-0.5 leading-tight">Buka s/d WIB</span>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -285,7 +288,19 @@
 							{#each data.deskripsi.nilaiKeunggulan as nilai}
 								<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 shadow-2xs hover:border-[#2563eb]/50 transition-colors">
 									<div class="flex items-center gap-2 mb-1.5">
-										<Sparkles class="h-4 w-4 text-blue-600" />
+										{#if nilai.icon === 'Cpu'}
+											<Cpu class="h-4 w-4 text-blue-600" />
+										{:else if nilai.icon === 'Zap'}
+											<Zap class="h-4 w-4 text-amber-500" />
+										{:else if nilai.icon === 'ShoppingBag'}
+											<ShoppingBag class="h-4 w-4 text-blue-600" />
+										{:else if nilai.icon === 'Activity'}
+											<Activity class="h-4 w-4 text-blue-600" />
+										{:else if nilai.icon === 'CheckCircle'}
+											<CheckCircle2 class="h-4 w-4 text-emerald-600" />
+										{:else}
+											<Sparkles class="h-4 w-4 text-blue-600" />
+										{/if}
 										<h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{nilai.judul}</h4>
 									</div>
 									<p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{nilai.deskripsi}</p>
@@ -305,7 +320,7 @@
 									<span class="text-xs font-bold uppercase tracking-wider">Visi Perusahaan</span>
 								</div>
 								<h3 class="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">
-									Sentra Percetakan Paling Tepercaya & Inovatif
+									Percetakan Digital Andal di Sidoarjo
 								</h3>
 								<p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic">
 									"{data.deskripsi.visi}"
@@ -364,7 +379,7 @@
 				<div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
 					<div>
 						<span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Layanan Kami</span>
-						<h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Layanan Percetakan yang Disediakan</h2>
+						<h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Layanan Cetak</h2>
 					</div>
 					<a href="/katalog" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
 						Lihat Produk di Katalog <ArrowRight class="h-3 w-3" />
@@ -424,25 +439,24 @@
 						<div>
 							<div class="flex items-center justify-between mb-2">
 								<span class="rounded-full bg-blue-600/10 border border-[#2563eb]/30 px-2.5 py-0.5 text-[10px] font-bold text-blue-600 uppercase">
-									Toko Online Cetak
+									Order Online
 								</span>
-								<span class="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold flex items-center gap-1">
-									<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-									Online 24 Jam
+								<span class="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+									Order Web Kapan Saja
 								</span>
 							</div>
 
 							<h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
-								Belanja Percetakan di E-Commerce
+								Pesan Cetak Langsung di Web
 							</h3>
 							<p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-								Kalkulasi harga instan, bayar otomatis via QRIS, dan pantau live status antrean pesanan.
+								Hitung harga otomatis sesuai ukuran, bayar via QRIS, dan pantau progres cetak.
 							</p>
 
 							<div class="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-700 dark:text-slate-300">
-								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">⚡ QRIS Otomatis</span>
-								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">📦 Live Status</span>
-								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">✨ Bebas Minimal Order</span>
+								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">QRIS Otomatis</span>
+								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">Cek Status Order</span>
+								<span class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded shadow-2xs">Tanpa Minimal Order</span>
 							</div>
 						</div>
 
@@ -452,31 +466,31 @@
 								class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95"
 							>
 								<ShoppingCart class="h-3.5 w-3.5" />
-								<span>Buka Katalog Toko</span>
+								<span>Buka Katalog</span>
 							</a>
 							<button
 								type="button"
 								onclick={() => (guestHistoryOpen = true)}
 								class="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-[#2563eb] hover:text-blue-600 transition cursor-pointer active:scale-95"
 							>
-								<PackageCheck class="h-3.5 w-3.5 text-blue-600" />
-								<span>Lacak Order</span>
+								<History class="h-3.5 w-3.5 text-blue-600" />
+								<span>Riwayat Perangkat</span>
 							</button>
 						</div>
 					</div>
 
-					<!-- Card 2: Armada Mesin Berteknologi Tinggi (FR-06 & FR-08 s/d FR-14) -->
+					<!-- Card 2: Daftar Mesin Cetak -->
 					<div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-5 sm:p-7 flex flex-col justify-between shadow-2xs">
 						<div>
 							<div class="flex items-center justify-between mb-2">
 								<span class="rounded-full bg-slate-200 dark:bg-slate-700 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase">
-									Kapasitas Produksi
+									Produksi
 								</span>
-								<span class="text-xs font-bold text-blue-600">{data.daftarMesin.length} Unit Mesin Siap Operasi</span>
+								<span class="text-xs font-bold text-blue-600">{data.daftarMesin.length} Unit Mesin Aktif</span>
 							</div>
 
 							<h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
-								Armada Mesin Percetakan Kami
+								Mesin Cetak Kami
 							</h3>
 							<p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
 								Outdoor 3.2M, indoor foto Eco-Solvent, laser press A3+, hingga cutting plotter presisi 0.1 mm.
@@ -523,9 +537,9 @@
 					<div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 relative flex flex-col justify-between">
 						<div>
 							<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white text-xs font-black mb-3">1</span>
-							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Pilih Produk di Katalog Website</h3>
+							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Pilih Produk</h3>
 							<p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								Pelanggan melihat katalog produk dan layanan yang tersedia melalui website FD Digital Printing.
+								Cek harga spanduk, stiker, atau brosur di katalog.
 							</p>
 						</div>
 					</div>
@@ -533,9 +547,9 @@
 					<div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 relative flex flex-col justify-between">
 						<div>
 							<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white text-xs font-black mb-3">2</span>
-							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Pilih Produk dan Lakukan Pemesanan</h3>
+							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Atur Ukuran & File</h3>
 							<p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								Pelanggan memilih produk yang ingin dipesan setelah memastikan file desain sudah final dan siap cetak.
+								Isi ukuran, finishing, lalu lampirkan link desain siap cetak.
 							</p>
 						</div>
 					</div>
@@ -543,9 +557,9 @@
 					<div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 relative flex flex-col justify-between">
 						<div>
 							<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white text-xs font-black mb-3">3</span>
-							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Lakukan Pembayaran</h3>
+							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Bayar QRIS / Transfer</h3>
 							<p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								Pelanggan menyelesaikan pembayaran sesuai total biaya pemesanan via QRIS instan atau transfer.
+								Selesaikan pembayaran sesuai total tagihan di checkout.
 							</p>
 						</div>
 					</div>
@@ -553,9 +567,9 @@
 					<div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 relative flex flex-col justify-between">
 						<div>
 							<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white text-xs font-black mb-3">4</span>
-							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Konfirmasi melalui WhatsApp</h3>
+							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Proses Cetak</h3>
 							<p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								Pelanggan mengirimkan bukti pembayaran dan melakukan konfirmasi kepada admin melalui WhatsApp.
+								Pesanan masuk antrean mesin; pantau progresnya di Cek Order.
 							</p>
 						</div>
 					</div>
@@ -563,72 +577,39 @@
 					<div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 relative flex flex-col justify-between">
 						<div>
 							<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white text-xs font-black mb-3">5</span>
-							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Tunggu Notifikasi Pesanan Selesai</h3>
+							<h3 class="text-sm font-bold text-slate-900 dark:text-white">Ambil / Kirim</h3>
 							<p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-								Pelanggan menunggu proses produksi hingga menerima pemberitahuan bahwa pesanan telah selesai.
+								Terima info selesai via WhatsApp, ambil di toko atau kirim kurir.
 							</p>
 						</div>
 					</div>
 				</div>
 
 				<!-- Persyaratan File dan Data Pemesanan -->
-				<div class="mt-10 rounded-3xl border border-blue-200/90 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-6 sm:p-8">
-					<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-blue-200/70 dark:border-blue-900/50 pb-5">
+				<div class="mt-10 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-5 sm:p-6">
+					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-700 pb-4">
 						<div>
-							<div class="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-								<ShieldCheck class="h-4 w-4" />
-								<span>Standar File Siap Cetak (Ready-to-Print)</span>
-							</div>
-							<h3 class="mt-1 text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Persyaratan File dan Data Pemesanan</h3>
-							<p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-								Sebelum melakukan pemesanan, pelanggan wajib menyiapkan beberapa hal berikut:
+							<h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Persyaratan File dan Data Pemesanan</h3>
+							<p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+								Pastikan detail berikut siap sebelum mengirim order:
 							</p>
 						</div>
 						<a
 							href="/katalog"
-							class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95 shrink-0 self-start md:self-auto"
+							class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95 shrink-0 self-start sm:self-auto"
 						>
-							<span>Pilih Produk di Katalog</span>
+							<span>Buka Katalog</span>
 							<ArrowRight class="h-3.5 w-3.5" />
 						</a>
 					</div>
 
-					<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-						<div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-blue-100 dark:border-blue-900/40 shadow-2xs">
-							<span class="block text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">1. Format File</span>
-							<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-								File desain harus menggunakan format <strong>PDF, JPEG/JPG, atau TIFF</strong>.
-							</p>
-						</div>
-
-						<div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-blue-100 dark:border-blue-900/40 shadow-2xs">
-							<span class="block text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">2. Resolusi File</span>
-							<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-								Resolusi desain minimal <strong>di atas 150 PPI</strong> agar hasil cetak tetap tajam dan tidak pecah.
-							</p>
-						</div>
-
-						<div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-blue-100 dark:border-blue-900/40 shadow-2xs">
-							<span class="block text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">3. Ukuran Cetak</span>
-							<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-								Cantumkan ukuran cetak yang diinginkan dalam satuan <strong>sentimeter (cm)</strong>, meliputi panjang dan lebar.
-							</p>
-						</div>
-
-						<div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-blue-100 dark:border-blue-900/40 shadow-2xs">
-							<span class="block text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">4. Jenis Finishing</span>
-							<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-								Sertakan keterangan finishing: <strong>laminasi, mata ayam, lipat, potong</strong>, atau finishing lainnya.
-							</p>
-						</div>
-
-						<div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-blue-100 dark:border-blue-900/40 shadow-2xs">
-							<span class="block text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-1">5. Jumlah Cetak</span>
-							<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-								Cantumkan <strong>jumlah atau kuantitas cetakan</strong> yang ingin dipesan secara jelas.
-							</p>
-						</div>
-					</div>
+					<ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs text-slate-700 dark:text-slate-300">
+						<li><strong class="text-slate-900 dark:text-white">1. Format:</strong> PDF, JPG, atau TIFF</li>
+						<li><strong class="text-slate-900 dark:text-white">2. Resolusi:</strong> Minimal 150 PPI</li>
+						<li><strong class="text-slate-900 dark:text-white">3. Ukuran:</strong> Panjang x lebar (cm/m)</li>
+						<li><strong class="text-slate-900 dark:text-white">4. Finishing:</strong> Laminasi, mata ayam, lipat, potong</li>
+						<li><strong class="text-slate-900 dark:text-white">5. Jumlah:</strong> Kuantitas cetakan jelas</li>
+					</ul>
 				</div>
 			</div>
 		</section>
@@ -736,7 +717,7 @@
 	</main>
 
 	<!-- Footer Ringkas & Elegan -->
-	<footer class="bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 py-6 text-xs transition-colors">
+	<footer class="bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 pt-6 pb-20 sm:pb-8 text-xs transition-colors">
 		<div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
 			<div class="flex items-center gap-2">
 				<img src="/logo.png" alt="Logo" class="h-6 w-6 rounded-md object-contain" />
@@ -745,8 +726,8 @@
 				<span>© 2018–2026. All rights reserved.</span>
 			</div>
 			<div class="flex items-center gap-4">
-				<a href="/katalog" class="font-bold text-blue-600 hover:underline">E-Commerce</a>
-				<a href="/mesin" class="hover:text-blue-600">Armada Mesin</a>
+				<a href="/katalog" class="font-bold text-blue-600 hover:underline">Katalog & Order</a>
+				<a href="/mesin" class="hover:text-blue-600">Mesin Cetak</a>
 				<a href="/sign-in" class="hover:text-slate-900 dark:hover:text-white">Portal Staf</a>
 			</div>
 		</div>

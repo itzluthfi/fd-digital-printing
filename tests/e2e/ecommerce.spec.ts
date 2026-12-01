@@ -201,8 +201,8 @@ test.describe('Customer E-Commerce Flow (Catalog, Cart, Checkout, Tracking & Mac
 		const guards = attachErrorGuards(page);
 		await page.goto('/mesin');
 
-		await expect(page).toHaveTitle(/Mesin Percetakan.*FD Digital Printing/i);
-		await expect(page.locator('h1')).toContainText(/Armada Mesin Percetakan Kami/i);
+		await expect(page).toHaveTitle(/Daftar Mesin Cetak/i);
+		await expect(page.locator('h1')).toContainText(/Daftar Mesin Cetak/i);
 		await expect(page.locator('header').getByText('FD Digital Printing')).toBeVisible();
 
 		guards.assertNoErrors();

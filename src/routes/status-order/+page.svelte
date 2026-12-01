@@ -16,6 +16,7 @@
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import WhatsappIcon from '#lib/components/WhatsappIcon.svelte';
 	import { getGuestOrders, type GuestOrder } from '#lib/guest-orders';
+	import { rupiah } from '#lib/format';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -29,9 +30,6 @@
 	onMount(() => {
 		guestOrders = getGuestOrders();
 	});
-
-	const rupiah = (n: number) =>
-		'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 	function getStatusBadge(status: string) {
 		switch (status) {
@@ -59,7 +57,7 @@
 </script>
 
 <svelte:head>
-	<title>Cek Status Order — FD Digital Printing</title>
+	<title>Cek Status Order | FD Digital Printing</title>
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased transition-colors">
@@ -116,7 +114,7 @@
 						name="q"
 						bind:value={searchInput}
 						required
-						placeholder="Contoh: FD-20261109-1234 atau 08123456789"
+						placeholder="Contoh: FD-7K9P2M atau 08123456789"
 						class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"
 					/>
 				</div>

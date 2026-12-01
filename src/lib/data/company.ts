@@ -30,7 +30,7 @@ export interface FaqItem {
 export const COMPANY_INFO = {
 	nama: 'FD Digital Printing',
 	legalitas: 'FD Digital Printing Group Sidoarjo',
-	tagline: 'Cetak Cepat, Hasil Hebat — Solusi Percetakan Digital Terbaik',
+	tagline: 'Cetak cepat tanpa minimal order, buka hingga 02.00 WIB',
 	tahunBerdiri: '2018',
 	usiaTahun: '8+ Tahun',
 	alamatLengkap: 'Jl. Raya Wadungasri No. 42, Wadungasri, Kec. Waru, Kabupaten Sidoarjo, Jawa Timur 61256',
@@ -41,9 +41,9 @@ export const COMPANY_INFO = {
 	telegramHandle: '@FD_printing_bot',
 	email: 'kontak@fd-printing.sir-l.web.id',
 	jamOperasional: {
-		hariKerja: 'Senin – Sabtu: 10.00 – 02.00 WIB (Buka Hingga Dini Hari)',
-		hariMinggu: 'Minggu: 10.00 – 18.00 WIB',
-		catatan: 'Melayani cetak express / kilat ditunggu dan pick-up pesanan hingga larut malam.'
+		hariKerja: 'Senin - Sabtu: 10.00 - 02.00 WIB (Buka Hingga Dini Hari)',
+		hariMinggu: 'Minggu: 10.00 - 18.00 WIB',
+		catatan: 'Melayani cetak kilat ditunggu dan ambil pesanan hingga larut malam.'
 	},
 	koordinat: {
 		lat: -7.3482,
@@ -56,10 +56,10 @@ export const COMPANY_INFO = {
 
 export const DESKRIPSI_PERUSAHAAN = {
 	ringkasan:
-		'Sentra percetakan digital profesional di Sidoarjo. Melayani cetak outdoor, indoor photo, laser A3+, hingga cutting stiker kilat — buka s/d 02.00 dini hari.',
+		'Percetakan digital di Waru, Sidoarjo. Melayani cetak spanduk outdoor, indoor photo, laser A3+, dan cutting stiker tanpa minimal order, buka s/d 02.00 WIB.',
 	narasiLengkap:
-		'Berdiri sejak 2018 di Wadungasri, Waru, Sidoarjo, FD Digital Printing menghadirkan layanan cetak cepat berkualitas industri untuk UMKM, korporasi, dan masyarakat umum dengan harga transparan tanpa batasan minimal order.',
-	visi: 'Menjadi sentra percetakan digital paling tepercaya di Jawa Timur dengan teknologi modern dan layanan tanpa batas.',
+		'Berdiri sejak 2018 di Wadungasri, Waru, Sidoarjo. Kami melayani cetak satuan maupun partai besar untuk UMKM, toko, dan kantor dengan harga transparan.',
+	visi: 'Menjadi percetakan digital andalan di Sidoarjo dengan hasil presisi, harga jelas, dan waktu pengerjaan yang terukur.',
 	misi: [
 		'Hasil cetak presisi dengan warna tajam dan material tahan lama.',
 		'Pengerjaan kilat dan fleksibel buka hingga 02.00 dini hari.',

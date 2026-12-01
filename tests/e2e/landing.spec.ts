@@ -11,11 +11,11 @@ test.describe('Landing Page E2E Test', () => {
 		const header = page.locator('header');
 		await expect(header.getByText('FD Digital Printing')).toBeVisible();
 		await expect(header.getByText('Company Profile')).toBeVisible();
-		await expect(header.getByRole('link', { name: /E-Commerce Toko/i })).toHaveAttribute('href', '/katalog');
+		await expect(header.getByRole('link', { name: /Katalog & Order/i })).toHaveAttribute('href', '/katalog');
 		await expect(header.getByRole('link', { name: /Lacak Order/i })).toHaveAttribute('href', '/status-order');
 		await expect(header.getByRole('link', { name: /Masuk/i })).toHaveAttribute('href', '/sign-in');
 
-		await expect(page.locator('h1')).toContainText(/Mitra Percetakan Digital/i);
+		await expect(page.locator('h1')).toContainText(/Percetakan Digital Cepat/i);
 		guards.assertNoErrors();
 	});
 
@@ -25,11 +25,11 @@ test.describe('Landing Page E2E Test', () => {
 
 		const alurSection = page.locator('#alur-order');
 		await expect(alurSection.getByRole('heading', { name: 'Alur Pemesanan Online' })).toBeVisible();
-		await expect(alurSection.getByRole('heading', { name: 'Pilih Produk di Katalog Website' })).toBeVisible();
-		await expect(alurSection.getByRole('heading', { name: 'Pilih Produk dan Lakukan Pemesanan' })).toBeVisible();
-		await expect(alurSection.getByRole('heading', { name: 'Lakukan Pembayaran' })).toBeVisible();
-		await expect(alurSection.getByRole('heading', { name: 'Konfirmasi melalui WhatsApp' })).toBeVisible();
-		await expect(alurSection.getByRole('heading', { name: 'Tunggu Notifikasi Pesanan Selesai' })).toBeVisible();
+		await expect(alurSection.getByRole('heading', { name: 'Pilih Produk' })).toBeVisible();
+		await expect(alurSection.getByRole('heading', { name: 'Atur Ukuran & File' })).toBeVisible();
+		await expect(alurSection.getByRole('heading', { name: 'Bayar QRIS / Transfer' })).toBeVisible();
+		await expect(alurSection.getByRole('heading', { name: 'Proses Cetak' })).toBeVisible();
+		await expect(alurSection.getByRole('heading', { name: 'Ambil / Kirim' })).toBeVisible();
 		await expect(alurSection.getByRole('heading', { name: 'Persyaratan File dan Data Pemesanan' })).toBeVisible();
 
 		guards.assertNoErrors();
