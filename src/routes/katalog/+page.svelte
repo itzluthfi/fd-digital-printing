@@ -44,6 +44,19 @@
 		})
 	);
 
+	const isShelfMode = $derived(selectedCategory === 'Semua' && !searchQuery.trim());
+
+	const groupedByCategory = $derived.by(() => {
+		const map = new Map<string, typeof data.items>();
+		for (const item of data.items) {
+			const cat = item.category || 'Lainnya';
+			const list = map.get(cat) ?? [];
+			list.push(item);
+			map.set(cat, list);
+		}
+		return Array.from(map.entries()).map(([category, items]) => ({ category, items }));
+	});
+
 	const SATUAN_SINGKAT: Record<string, string> = {
 		meter: '/m²',
 		pcs: '/pcs',
@@ -199,7 +212,62 @@
 			</div>
 		</div>
 
-		<!-- Product Cards Grid (E-Commerce Listings) -->
+		{#snippet productCard(item: (typeof data.items)[number], horizontal = false)}
+			{@const photoUrl = getProductImageUrl(item)}
+			<div
+				class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-xs hover:border-[#2563eb]/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 {horizontal
+					? 'w-[185px] sm:w-[225px] shrink-0 snap-start'
+					: ''}"
+			>
+				<!-- Photo -->
+				<a href={item.url} class="relative block aspect-[4/3] sm:h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+					<img
+						src={photoUrl}
+						alt={item.name}
+						class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+						loading="lazy"
+					/>
+					<span class="absolute bottom-2 right-2 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-slate-800 dark:text-slate-200 shadow-xs">
+						{item.unit}
+					</span>
+				</a>
+
+				<!-- Content -->
+				<div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+					<a href={item.url} class="block">
+						<span class="text-[10px] font-bold text-[#2563eb] uppercase tracking-wider">{item.category}</span>
+						<h3 class="mt-0.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-[#2563eb] transition-colors">
+							{item.name}
+						</h3>
+						<p class="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+							Mulai <strong class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">{rupiah(item.price)}</strong><span class="text-[10px] sm:text-xs text-slate-400">{SATUAN_SINGKAT[item.unit] ?? ''}</span>
+						</p>
+					</a>
+
+					<div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+						<a
+							href={item.url}
+							class="flex-1 flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 py-2 px-3 text-[11px] sm:text-xs font-bold text-white shadow-xs transition active:scale-95"
+						>
+							<ShoppingCart class="h-3.5 w-3.5" />
+							<span>Order</span>
+						</a>
+
+						<a
+							href={waLink(`Halo FD Digital Printing, saya mau konsultasi produk: ${item.name}.`)}
+							target="_blank"
+							rel="noopener"
+							title="Chat WhatsApp"
+							class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-400 hover:bg-green-100 transition active:scale-95 border border-green-200/80 dark:border-green-800"
+						>
+							<WhatsappIcon class="h-4 w-4" />
+						</a>
+					</div>
+				</div>
+			</div>
+		{/snippet}
+
+		<!-- Product Listings: Horizontal Category Shelves (Printku Style) or Filtered Grid -->
 		{#if filteredItems.length === 0}
 			<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center">
 				<Search class="h-10 w-10 text-slate-400 mx-auto mb-3" />
@@ -218,62 +286,43 @@
 					Reset Filter
 				</button>
 			</div>
+		{:else if isShelfMode}
+			<div class="space-y-10">
+				{#each groupedByCategory as group}
+					<section>
+						<div class="mb-3.5 flex items-end justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
+							<div>
+								<h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight border-b-2 border-blue-600 inline-block pb-1 -mb-2.5">
+									{group.category}
+								</h2>
+								<span class="ml-2 text-xs text-slate-400 font-medium">({group.items.length})</span>
+							</div>
+							<button
+								type="button"
+								onclick={() => (selectedCategory = group.category)}
+								class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+							>
+								<span>Lihat Semua</span>
+								<ArrowRight class="h-3.5 w-3.5" />
+							</button>
+						</div>
+
+						<div class="flex gap-3.5 sm:gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar">
+							{#each group.items as item}
+								{@render productCard(item, true)}
+							{/each}
+						</div>
+					</section>
+				{/each}
+			</div>
 		{:else}
 			<div class="mb-4 text-xs text-slate-500 dark:text-slate-400">
 				Menampilkan <strong class="text-slate-900 dark:text-white">{filteredItems.length}</strong> dari {data.items.length} produk
 			</div>
 			<div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-			{#each filteredItems as item}
-				{@const photoUrl = getProductImageUrl(item)}
-				<div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-xs hover:border-[#2563eb]/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-					<!-- Photo -->
-					<a href={item.url} class="relative block aspect-[4/3] sm:h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-						<img
-							src={photoUrl}
-							alt={item.name}
-							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-							loading="lazy"
-						/>
-						
-						<span class="absolute bottom-2 right-2 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-slate-800 dark:text-slate-200 shadow-xs">
-							{item.unit}
-						</span>
-					</a>
-
-					<!-- Content -->
-					<div class="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
-						<a href={item.url} class="block">
-							<span class="text-[10px] font-bold text-[#2563eb] uppercase tracking-wider">{item.category}</span>
-							<h3 class="mt-0.5 text-xs sm:text-base font-bold text-slate-900 dark:text-white line-clamp-2 leading-snug group-hover:text-[#2563eb] transition-colors">
-								{item.name}
-							</h3>
-							<p class="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-								Mulai <strong class="text-xs sm:text-base font-black text-slate-900 dark:text-white">{rupiah(item.price)}</strong><span class="text-[10px] sm:text-xs text-slate-400">{SATUAN_SINGKAT[item.unit] ?? ''}</span>
-							</p>
-						</a>
-
-						<div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-							<a
-								href={item.url}
-								class="flex-1 flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 py-2 px-3 text-[11px] sm:text-xs font-bold text-white shadow-xs transition active:scale-95"
-							>
-								<ShoppingCart class="h-3.5 w-3.5" />
-								<span>Order</span>
-							</a>
-
-							<a
-								href={waLink(`Halo FD Digital Printing, saya mau konsultasi produk: ${item.name}.`)}
-								target="_blank"
-								rel="noopener"
-								title="Chat WhatsApp"
-								class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-400 hover:bg-green-100 transition active:scale-95 border border-green-200/80 dark:border-green-800"
-							>
-								<WhatsappIcon class="h-4 w-4" />
-							</a>
-						</div>
-					</div>
-				</div>
-			{/each}
+				{#each filteredItems as item}
+					{@render productCard(item, false)}
+				{/each}
 			</div>
 		{/if}
 
