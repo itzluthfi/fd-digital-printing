@@ -68,7 +68,7 @@ export const DESKRIPSI_PERUSAHAAN = {
 	],
 	nilaiKeunggulan: [
 		{
-			judul: 'Armada Mesin Modern',
+			judul: 'Mesin Cetak Modern',
 			deskripsi: 'Mesin outdoor 3.2m, indoor photo, laser A3+, & cutting plotter presisi.',
 			icon: 'Cpu'
 		},
