@@ -18,7 +18,8 @@ const defaultPassword = process.env.DEMO_STAFF_PASSWORD || 'admin123';
 const accounts = [
 	{ name: 'Owner Toko', email: 'owner@fd.local', password: defaultPassword, role: 'owner' as const },
 	{ name: 'Admin Toko', email: 'admin@fd.local', password: defaultPassword, role: 'admin' as const },
-	{ name: 'Operator Cetak', email: 'operator@fd.local', password: defaultPassword, role: 'operator' as const }
+	{ name: 'Operator Cetak', email: 'operator@fd.local', password: defaultPassword, role: 'operator' as const },
+	{ name: 'Pelanggan Demo', email: 'customer@fd.local', password: defaultPassword, role: 'customer' as const }
 ];
 
 for (const a of accounts) {
