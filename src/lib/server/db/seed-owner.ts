@@ -19,7 +19,7 @@ const accounts = [
 	{ name: 'Owner Toko', email: 'owner@fd.local', password: defaultPassword, role: 'owner' as const },
 	{ name: 'Admin Toko', email: 'admin@fd.local', password: defaultPassword, role: 'admin' as const },
 	{ name: 'Operator Cetak', email: 'operator@fd.local', password: defaultPassword, role: 'operator' as const },
-	{ name: 'Pelanggan Demo', email: 'customer@fd.local', password: defaultPassword, role: 'customer' as const }
+	{ name: 'Pelanggan Demo', email: 'customer@fd.local', password: defaultPassword, role: 'customer' as Parameters<typeof upsertStaffUser>[0]['role'] }
 ];
 
 for (const a of accounts) {

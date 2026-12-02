@@ -12,6 +12,7 @@ import { db } from './db';
 import { sendEmail, emailLayout } from './email';
 
 export const auth = betterAuth({
+	baseURL: process.env.BETTER_AUTH_URL || process.env.PUBLIC_BASE_URL || undefined,
 	database: drizzleAdapter(db, { provider: 'sqlite' }),
 	trustedOrigins: [
 		'http://localhost:5173',
