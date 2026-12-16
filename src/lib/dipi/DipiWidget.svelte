@@ -252,8 +252,8 @@
 
 	onMount(() => {
 		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (typeof window !== 'undefined' && window.innerWidth < 640) {
-			offsetY = 24; // di mobile posisi avatar agak turun sedikit
+		if (typeof window !== 'undefined' && window.innerWidth < 768) {
+			offsetY = 84; // di mobile posisi avatar di atas bottom navigation bar
 		}
 		// preload semua pose biar ganti pose tidak kedip
 		Object.values(POSE).forEach((src) => {

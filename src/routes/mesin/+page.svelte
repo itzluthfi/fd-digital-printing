@@ -101,7 +101,7 @@
 				{#if data.user}
 					<a
 						href={data.user.role === 'operator' ? '/order' : '/dashboard'}
-						class="inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition active:scale-95"
 					>
 						<User class="h-3.5 w-3.5" />
 						<span>{data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}</span>
@@ -109,7 +109,7 @@
 				{:else}
 					<a
 						href="/sign-in"
-						class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95"
 					>
 						<LogIn class="h-3.5 w-3.5 text-[#2563eb]" />
 						<span>Masuk</span>
@@ -420,11 +420,11 @@
 		</div>
 
 		<!-- Bottom Banner CTA -->
-		<div class="mt-14 sm:mt-20 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-xs relative overflow-hidden">
+		<div class="mt-14 sm:mt-20 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8 text-slate-900 dark:text-white shadow-xs relative overflow-hidden">
 			<div class="relative z-10 max-w-2xl">
 				<span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Solusi Percetakan Andal</span>
-				<h2 class="mt-1 text-2xl sm:text-3xl font-black text-slate-900">Punya Spesifikasi Proyek Khusus?</h2>
-				<p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+				<h2 class="mt-1 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Punya Spesifikasi Proyek Khusus?</h2>
+				<p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
 					Tim teknis dan operator mesin FD Digital Printing siap membantu memilih jenis mesin, bahan baku paling tepat, dan uji sampel warna untuk proyek cetak Anda.
 				</p>
 				<div class="mt-6 flex flex-wrap items-center gap-3">
@@ -439,7 +439,7 @@
 					</a>
 					<a
 						href="/katalog"
-						class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 px-5 py-3 text-xs font-bold text-white backdrop-blur-xs transition active:scale-95"
+						class="inline-flex items-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-5 py-3 text-xs font-bold text-slate-800 dark:text-slate-200 transition active:scale-95"
 					>
 						<span>Buka Katalog Produk</span>
 					</a>
@@ -450,15 +450,15 @@
 
 	<!-- Footer Minimal -->
 	<footer class="mt-16 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
-		<div class="mx-auto max-w-7xl px-4 py-8">
-			<div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-				<div class="flex items-center gap-2.5">
+		<div class="mx-auto max-w-7xl px-4 py-8 pb-24 md:pb-8">
+			<div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
+				<div class="flex flex-wrap items-center justify-center gap-2.5">
 					<img src="/logo.png" alt="Logo" class="h-6 w-6 rounded-md object-contain" />
 					<span class="font-bold text-slate-900 dark:text-white">FD Digital Printing</span>
 					<span class="text-slate-400">·</span>
 					<span>{data.company.alamatLengkap}</span>
 				</div>
-				<div class="flex items-center gap-4 font-medium">
+				<div class="flex flex-wrap items-center justify-center gap-4 font-medium">
 					<a href="/" class="hover:text-[#2563eb]">Beranda Company Profile</a>
 					<a href="/#layanan" class="hover:text-[#2563eb]">Layanan</a>
 					<a href="/katalog" class="hover:text-[#2563eb]">Katalog</a>

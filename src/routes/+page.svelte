@@ -77,54 +77,56 @@
 				</div>
 			</a>
 
-			<!-- Action Buttons: Menuju E-Commerce & Login Saja -->
+			<!-- Action Buttons: Desktop saja (di mobile digantikan Bottom Navigation Bar) -->
 			<div class="flex items-center gap-2 sm:gap-2.5">
-				<!-- Lacak Pesanan (Printku Style) -->
-				<a
-					href="/status-order"
-					class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
-					title="Lacak Status Pesanan"
-				>
-					<PackageCheck class="h-3.5 w-3.5 text-blue-600" />
-					<span class="hidden md:inline">Lacak Order</span>
-				</a>
+				{#if data.user}
+					<!-- Lacak Pesanan (Printku Style) -->
+					<a
+						href="/status-order"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
+						title="Lacak Status Pesanan"
+					>
+						<PackageCheck class="h-3.5 w-3.5 text-blue-600" />
+						<span>Lacak Order</span>
+					</a>
 
-				<!-- Keranjang Belanja -->
-				<a
-					href="/cart"
-					class="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#2563eb] transition active:scale-95"
-					title="Keranjang Belanja"
-				>
-					<ShoppingCart class="h-4 w-4 text-blue-600" />
-					{#if cart.count > 0}
-						<span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-black text-white shadow-xs">
-							{cart.count}
-						</span>
-					{/if}
-				</a>
+					<!-- Keranjang Belanja -->
+					<a
+						href="/cart"
+						class="hidden md:flex relative h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#2563eb] transition active:scale-95"
+						title="Keranjang Belanja"
+					>
+						<ShoppingCart class="h-4 w-4 text-blue-600" />
+						{#if cart.count > 0}
+							<span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-black text-white shadow-xs">
+								{cart.count}
+							</span>
+						{/if}
+					</a>
+				{/if}
 
 				<!-- BUTTON UTAMA MENUJU E-COMMERCE -->
 				<a
 					href="/katalog"
-					class="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#2563eb]/20 transition-all duration-200 hover:scale-102 active:scale-95 group"
+					class="hidden md:inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#2563eb]/20 transition-all duration-200 hover:scale-102 active:scale-95 group"
 				>
 					<ShoppingCart class="h-4 w-4 transition-transform group-hover:scale-110" />
 					<span>E-Commerce Toko</span>
-					<ArrowRight class="h-3.5 w-3.5 hidden sm:inline-block transition-transform group-hover:translate-x-0.5" />
+					<ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
 				</a>
 
 				{#if data.user}
 					<a
 						href={data.user.role === 'operator' ? '/order' : '/dashboard'}
-						class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] transition active:scale-95"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] transition active:scale-95"
 					>
 						<User class="h-3.5 w-3.5 text-blue-600" />
-						<span class="hidden sm:inline">{data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}</span>
+						<span>{data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}</span>
 					</a>
 				{:else}
 					<a
 						href="/sign-in"
-						class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
 					>
 						<LogIn class="h-3.5 w-3.5 text-blue-600" />
 						<span>Masuk</span>
@@ -193,11 +195,11 @@
 							</a>
 						</div>
 
-						<div class="pt-1 flex items-center justify-center lg:justify-start gap-3 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+						<div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
 							<span class="flex items-center gap-1"><Clock class="h-3.5 w-3.5 text-blue-600" /> Buka s/d 02.00 Dini Hari</span>
-							<span>·</span>
+							<span class="hidden sm:inline">·</span>
 							<span class="flex items-center gap-1"><Zap class="h-3.5 w-3.5 text-amber-500" /> Bisa Cetak Kilat</span>
-							<span>·</span>
+							<span class="hidden sm:inline">·</span>
 							<span class="flex items-center gap-1"><MapPin class="h-3.5 w-3.5 text-red-500" /> Wadungasri, Waru, Sidoarjo</span>
 						</div>
 					</div>
@@ -218,7 +220,7 @@
 						</div>
 
 						<!-- Compact Stats Grid -->
-						<div class="grid grid-cols-4 gap-2">
+						<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
 							{#each data.deskripsi.statistik as stat}
 								<div class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2.5 text-center shadow-2xs">
 									<span class="block text-base sm:text-lg font-black text-blue-600">{stat.angka}</span>
@@ -243,7 +245,7 @@
 					</div>
 
 					<!-- Segmented Tab Controls (Meringkas 3 Section Jadi 1 Kompak) -->
-					<div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+					<div class="flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 max-w-full">
 						<button
 							type="button"
 							onclick={() => (activeTabProfil = 'tentang')}
@@ -736,15 +738,15 @@
 	</main>
 
 	<!-- Footer Ringkas & Elegan -->
-	<footer class="bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 py-6 text-xs transition-colors">
-		<div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-			<div class="flex items-center gap-2">
+	<footer class="bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 py-6 pb-24 md:pb-6 text-xs transition-colors">
+		<div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+			<div class="flex flex-wrap items-center justify-center gap-2">
 				<img src="/logo.png" alt="Logo" class="h-6 w-6 rounded-md object-contain" />
 				<span class="font-bold text-slate-900 dark:text-white">FD Digital Printing</span>
 				<span class="text-slate-400">·</span>
 				<span>© 2018–2026. All rights reserved.</span>
 			</div>
-			<div class="flex items-center gap-4">
+			<div class="flex flex-wrap items-center justify-center gap-4">
 				<a href="/katalog" class="font-bold text-blue-600 hover:underline">E-Commerce</a>
 				<a href="/mesin" class="hover:text-blue-600">Armada Mesin</a>
 				<a href="/sign-in" class="hover:text-slate-900 dark:hover:text-white">Portal Staf</a>
@@ -758,7 +760,7 @@
 		target="_blank"
 		rel="noopener"
 		aria-label="Chat WhatsApp FD Digital Printing"
-		class="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:scale-105 active:scale-95"
+		class="fixed right-4 bottom-20 md:bottom-6 sm:right-6 z-40 flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:scale-105 active:scale-95"
 	>
 		<WhatsappIcon class="h-6 w-6" />
 	</a>

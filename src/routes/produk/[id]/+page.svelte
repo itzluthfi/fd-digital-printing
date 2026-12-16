@@ -448,8 +448,9 @@
 				href="/katalog"
 				class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
 			>
-				<ArrowLeft class="h-4 w-4" />
-				<span>Kembali ke Katalog</span>
+				<ArrowLeft class="h-4 w-4 shrink-0" />
+				<span class="hidden sm:inline">Kembali ke Katalog</span>
+				<span class="sm:hidden">Katalog</span>
 			</a>
 
 			<a href="/" class="flex items-center gap-2">
@@ -458,42 +459,46 @@
 			</a>
 
 			<div class="flex items-center gap-2">
-				<a
-					href="/status-order"
-					class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95"
-					title="Lacak Status Pesanan"
-				>
-					<PackageCheck class="h-3.5 w-3.5 text-[#2563eb]" />
-					<span class="hidden sm:inline">Status Pesanan</span>
-				</a>
+				{#if data.user}
+					<a
+						href="/status-order"
+						class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95"
+						title="Lacak Status Pesanan"
+					>
+						<PackageCheck class="h-3.5 w-3.5 text-[#2563eb]" />
+						<span class="hidden sm:inline">Status Pesanan</span>
+					</a>
 
-				<a
-					href="/cart"
-					class="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#2563eb] transition"
-					title="Keranjang Belanja"
-				>
-					<ShoppingCart class="h-4 w-4 text-[#2563eb]" />
-					{#if cart.count > 0}
-						<span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-black text-white shadow-xs">
-							{cart.count}
-						</span>
-					{/if}
-				</a>
+					<a
+						href="/cart"
+						class="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#2563eb] transition"
+						title="Keranjang Belanja"
+					>
+						<ShoppingCart class="h-4 w-4 text-[#2563eb]" />
+						{#if cart.count > 0}
+							<span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-black text-white shadow-xs">
+								{cart.count}
+							</span>
+						{/if}
+					</a>
+				{/if}
 				{#if data.user}
 					<a
 						href={data.user.role === 'operator' ? '/order' : '/dashboard'}
-						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xs hover:bg-[#1d4ed8] transition active:scale-95"
+						class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-xs hover:bg-[#1d4ed8] transition active:scale-95"
+						title={data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}
 					>
 						<User class="h-3.5 w-3.5" />
-						<span>{data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}</span>
+						<span class="hidden sm:inline">{data.user.role === 'customer' ? 'Akun Saya' : 'Dashboard'}</span>
 					</a>
 				{:else}
 					<a
 						href="/sign-in"
-						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95 shadow-2xs"
+						class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#2563eb] hover:text-[#2563eb] transition active:scale-95 shadow-2xs"
+						title="Masuk"
 					>
 						<LogIn class="h-3.5 w-3.5" />
-						<span>Masuk</span>
+						<span class="hidden sm:inline">Masuk</span>
 					</a>
 				{/if}
 

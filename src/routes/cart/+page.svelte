@@ -45,8 +45,9 @@
 				href="/katalog"
 				class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
 			>
-				<ArrowLeft class="h-4 w-4" />
-				<span>Kembali ke Katalog</span>
+				<ArrowLeft class="h-4 w-4 shrink-0" />
+				<span class="hidden sm:inline">Kembali ke Katalog</span>
+				<span class="sm:hidden">Katalog</span>
 			</a>
 
 			<a href="/" class="flex items-center gap-2">
@@ -55,19 +56,21 @@
 			</a>
 
 			<div class="flex items-center gap-2">
-				<a
-					href="/status-order"
-					class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
-				>
-					<PackageCheck class="h-3.5 w-3.5 text-blue-600" />
-					<span class="hidden sm:inline">Status Pesanan</span>
-				</a>
+				{#if data.user}
+					<a
+						href="/status-order"
+						class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:border-[#2563eb] hover:text-blue-600 transition active:scale-95"
+					>
+						<PackageCheck class="h-3.5 w-3.5 text-blue-600" />
+						<span>Status Pesanan</span>
+					</a>
+				{/if}
 				<ThemeToggle class="h-8 w-8" />
 			</div>
 		</div>
 	</header>
 
-	<main class="mx-auto max-w-6xl px-4 py-6 sm:py-10 pb-20">
+	<main class="mx-auto max-w-6xl px-4 py-6 sm:py-10 pb-24 md:pb-20">
 		<!-- Breadcrumbs (Printku Style) -->
 		<nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
 			<a href="/" class="hover:text-slate-900 dark:hover:text-white transition">Home</a>
