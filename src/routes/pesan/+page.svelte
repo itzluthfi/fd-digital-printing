@@ -190,9 +190,10 @@
 	<!-- Navbar Checkout -->
 	<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 dark:bg-slate-900/95 dark:border-slate-800 backdrop-blur-md">
 		<div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-			<a href="/" class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition text-xs sm:text-sm font-semibold">
-				<ArrowLeft class="h-4 w-4" />
-				<span>Kembali ke Beranda</span>
+			<a href="/" class="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition text-xs sm:text-sm font-semibold">
+				<ArrowLeft class="h-4 w-4 shrink-0" />
+				<span class="hidden sm:inline">Kembali ke Beranda</span>
+				<span class="sm:hidden">Beranda</span>
 			</a>
 
 			<div class="flex items-center gap-2">
@@ -204,7 +205,7 @@
 		</div>
 	</header>
 
-	<main class="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+	<main class="mx-auto max-w-5xl px-4 py-6 sm:py-10 pb-24 md:pb-10">
 		<div class="mb-6 sm:mb-8 text-center sm:text-left">
 			<span class="text-xs font-bold uppercase tracking-wider text-[#00aeef]">Formulir Pemesanan</span>
 			<h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Pesan Cetak Online</h1>

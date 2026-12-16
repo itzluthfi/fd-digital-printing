@@ -4,6 +4,7 @@
 	import { Toaster } from 'svelte-sonner';
 	import { theme } from '#lib/theme.svelte';
 	import DipiWidget from '#lib/dipi/DipiWidget.svelte';
+	import MobileBottomNav from '#lib/components/MobileBottomNav.svelte';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 
@@ -11,6 +12,12 @@
 
 	onMount(() => {
 		theme.apply();
+	});
+
+	// Bottom nav khusus tampilan mobile menggantikan menu navbar pada halaman publik utama
+	const showMobileBottomNav = $derived.by(() => {
+		const p = page.url.pathname;
+		return ['/', '/katalog', '/mesin', '/status-order', '/cart', '/pesan'].includes(p);
 	});
 
 	// Maskot Dipi aktif di halaman publik customer & halaman auth pelanggan,
@@ -50,6 +57,10 @@
 />
 
 {@render children()}
+
+{#if showMobileBottomNav}
+	<MobileBottomNav />
+{/if}
 
 {#if showDipi}
 	<DipiWidget />
