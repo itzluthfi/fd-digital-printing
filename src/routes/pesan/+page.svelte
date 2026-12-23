@@ -18,6 +18,9 @@
 		Store,
 		Trash2,
 		Wallet
+		Search,
+		ChevronDown,
+		X
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import WhatsappIcon from '#lib/components/WhatsappIcon.svelte';
@@ -38,6 +41,14 @@
 
 	let cart = $state<CartItem[]>([]);
 	let selectedItemId = $state<number>(data.items[0]?.id ?? 0);
+	let produkOpen = $state(false);
+	let produkSearch = $state('');
+	const selectedItemObj = $derived(data.items.find((i) => i.id === selectedItemId));
+	const filteredProduk = $derived(
+		produkSearch.trim()
+			? data.items.filter((i) => i.name.toLowerCase().includes(produkSearch.trim().toLowerCase()))
+			: data.items
+	);
 	let panjang = $state<number>(1);
 	let lebar = $state<number>(1);
 	let qty = $state<number>(1);
@@ -270,17 +281,53 @@
 					<div class="mt-4 space-y-4">
 						<div>
 							<label for="produk-select" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Jenis Layanan Cetak</label>
-							<select
-								id="produk-select"
-								bind:value={selectedItemId}
-								class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#00aeef] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-							>
-								{#each data.items as item}
-									<option value={item.id}>
-										{item.name} — {rupiah(item.price)} / {item.unit}
-									</option>
-								{/each}
-							</select>
+							<div class="relative w-full">
+								<button
+									id="produk-select"
+									type="button"
+									onclick={() => (produkOpen = !produkOpen)}
+									class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-left text-sm font-medium text-slate-900 focus:border-[#00aeef] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer"
+								>
+									<span class="truncate">
+										{selectedItemObj ? `${selectedItemObj.name} — ${rupiah(selectedItemObj.price)} / ${selectedItemObj.unit}` : 'Pilih layanan cetak'}
+									</span>
+									<ChevronDown class="h-4 w-4 shrink-0 text-slate-400 transition-transform {produkOpen ? 'rotate-180' : ''}" />
+								</button>
+
+								{#if produkOpen}
+									<div class="fixed inset-0 z-40" onclick={() => (produkOpen = false)} aria-hidden="true"></div>
+									<div class="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+										<div class="flex items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+											<Search class="h-4 w-4 shrink-0 text-slate-400" />
+											<input
+												type="text"
+												bind:value={produkSearch}
+												placeholder="Cari layanan cetak..."
+												class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+											/>
+											{#if produkSearch}
+												<button type="button" onclick={() => (produkSearch = '')} class="text-slate-400 hover:text-slate-600 cursor-pointer">
+													<X class="h-3.5 w-3.5" />
+												</button>
+											{/if}
+										</div>
+										<div class="max-h-60 overflow-y-auto py-1">
+											{#each filteredProduk as item (item.id)}
+												<button
+													type="button"
+													onclick={() => { selectedItemId = item.id; produkOpen = false; produkSearch = ''; }}
+													class="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition hover:bg-sky-50 dark:hover:bg-sky-950/40 cursor-pointer {selectedItemId === item.id ? 'bg-sky-50 font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' : 'text-slate-700 dark:text-slate-200'}"
+												>
+													<span class="truncate">{item.name}</span>
+													<span class="shrink-0 text-xs text-slate-500 dark:text-slate-400">{rupiah(item.price)} / {item.unit}</span>
+												</button>
+											{:else}
+												<p class="px-3 py-3 text-center text-xs text-slate-400">Layanan tidak ditemukan</p>
+											{/each}
+										</div>
+									</div>
+								{/if}
+							</div>
 						</div>
 
 						{#if isMeter}

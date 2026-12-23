@@ -24,6 +24,16 @@
 	let { data }: PageProps = $props();
 
 	let pelangganId = $state(data.customers[0]?.id ? String(data.customers[0].id) : 'baru');
+	let pelangganOpen = $state(false);
+	let pelangganSearch = $state('');
+	const filteredCustomers = $derived(
+		pelangganSearch.trim()
+			? data.customers.filter((c) =>
+					c.name.toLowerCase().includes(pelangganSearch.trim().toLowerCase()) ||
+					(c.phone ?? '').toLowerCase().includes(pelangganSearch.trim().toLowerCase())
+			  )
+			: data.customers
+	);
 	let method = $state('cash');
 	let description = $state('');
 	let namaBaru = $state('');
@@ -619,14 +629,63 @@
 	<div class="space-y-4">
 		<div>
 			<Label for="pelanggan">Pelanggan</Label>
-			<Select id="pelanggan" name="pelangganId" bind:value={pelangganId}>
-				<option value="baru">Walk-in / pelanggan baru</option>
-				{#each data.customers as c (c.id)}
-					<option value={String(c.id)}>
-						{c.name} — {c.phone}{c.piutang > 0 ? ` (⚠️ Piutang ${rupiah(c.piutang)})` : ''}
-					</option>
-				{/each}
-			</Select>
+			<input type="hidden" name="pelangganId" value={pelangganId} />
+			<div class="relative w-full">
+				<button
+					id="pelanggan"
+					type="button"
+					onclick={() => (pelangganOpen = !pelangganOpen)}
+					class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 cursor-pointer"
+				>
+					<span class="truncate">
+						{selectedCustomer ? `${selectedCustomer.name} — ${selectedCustomer.phone}${selectedCustomer.piutang > 0 ? ` (⚠️ Piutang ${rupiah(selectedCustomer.piutang)})` : ''}` : 'Walk-in / pelanggan baru'}
+					</span>
+					<ChevronDown class="h-4 w-4 shrink-0 text-slate-400 transition-transform {pelangganOpen ? 'rotate-180' : ''}" />
+				</button>
+
+				{#if pelangganOpen}
+					<div class="fixed inset-0 z-40" onclick={() => (pelangganOpen = false)} aria-hidden="true"></div>
+					<div class="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+						<div class="flex items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+							<Search class="h-4 w-4 shrink-0 text-slate-400" />
+							<input
+								type="text"
+								bind:value={pelangganSearch}
+								placeholder="Cari nama atau no. HP pelanggan..."
+								class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+							/>
+							{#if pelangganSearch}
+								<button type="button" onclick={() => (pelangganSearch = '')} class="text-slate-400 hover:text-slate-600 cursor-pointer">
+									<X class="h-3.5 w-3.5" />
+								</button>
+							{/if}
+						</div>
+						<div class="max-h-60 overflow-y-auto py-1">
+							<button
+								type="button"
+								onclick={() => { pelangganId = 'baru'; pelangganOpen = false; pelangganSearch = ''; }}
+								class="flex w-full items-center px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer {pelangganId === 'baru' ? 'bg-cyan-50 font-semibold text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300' : ''}"
+							>
+								Walk-in / pelanggan baru
+							</button>
+							{#each filteredCustomers as c (c.id)}
+								<button
+									type="button"
+									onclick={() => { pelangganId = String(c.id); pelangganOpen = false; pelangganSearch = ''; }}
+									class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition hover:bg-cyan-50 dark:hover:bg-cyan-950/40 cursor-pointer {pelangganId === String(c.id) ? 'bg-cyan-50 font-semibold text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300' : 'text-slate-700 dark:text-slate-200'}"
+								>
+									<span class="truncate">{c.name} — {c.phone}</span>
+									{#if c.piutang > 0}
+										<span class="shrink-0 text-xs font-medium text-amber-600">⚠️ {rupiah(c.piutang)}</span>
+									{/if}
+								</button>
+							{:else}
+								<p class="px-3 py-3 text-center text-xs text-slate-400">Pelanggan tidak ditemukan</p>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</div>
 			{#if selectedCustomer && selectedCustomer.piutang > 0}
 				<div class="mt-2 flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/40 dark:text-amber-300">
 					<div class="flex items-center gap-1.5 font-medium">
