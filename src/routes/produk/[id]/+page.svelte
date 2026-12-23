@@ -526,9 +526,9 @@
 		</div>
 	</header>
 
-	<main class="mx-auto max-w-6xl px-4 py-6 sm:py-10 pb-28 sm:pb-12">
+	<main class="mx-auto w-full max-w-6xl overflow-x-hidden px-4 py-6 sm:py-10 pb-28 sm:pb-12">
 		<!-- Breadcrumbs (Printku Style) -->
-		<nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+		<nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
 			<a href="/" class="hover:text-slate-900 dark:hover:text-white transition">Home</a>
 			<span class="text-slate-300 dark:text-slate-600">/</span>
 			<a href="/katalog" class="hover:text-slate-900 dark:hover:text-white transition">Katalog</a>
@@ -544,7 +544,7 @@
 			<!-- ============================================== -->
 			<!-- KOLOM KIRI: MULTI-FOTO & DETAIL BAHAN (7 Cols) -->
 			<!-- ============================================== -->
-			<div class="lg:col-span-7 space-y-6">
+			<div class="min-w-0 lg:col-span-7 space-y-6">
 				<!-- Galeri Foto Produk (Shopee Style) -->
 				<div class="overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4 shadow-sm">
 					<!-- Main Display Photo -->
@@ -671,7 +671,7 @@
 			<!-- ============================================== -->
 			<!-- KOLOM KANAN: PILIHAN VARIAN & CHECKOUT (5 Cols) -->
 			<!-- ============================================== -->
-			<div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
+			<div class="min-w-0 lg:col-span-5 lg:sticky lg:top-20 space-y-5">
 				<form
 					bind:this={formEl}
 					method="POST"
