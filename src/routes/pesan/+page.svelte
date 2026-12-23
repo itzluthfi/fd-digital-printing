@@ -17,7 +17,7 @@
 		ShoppingCart,
 		Store,
 		Trash2,
-		Wallet
+		Wallet,
 		Search,
 		ChevronDown,
 		X
