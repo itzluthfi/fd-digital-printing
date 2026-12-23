@@ -2,7 +2,10 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { AlertTriangle, LoaderCircle, Mic, Printer, Receipt, ScanLine, Tags, Trash2, Plus, Volume2 } from 'lucide-svelte';
+	import { AlertTriangle, LoaderCircle, Mic, Printer, Receipt, ScanLine, Tags,
+		Search,
+		ChevronDown,
+		X, Trash2, Plus, Volume2 } from 'lucide-svelte';
 
 	import PageHeader from '#lib/components/app/page-header.svelte';
 	import Badge from '#lib/components/ui/badge.svelte';
@@ -56,6 +59,13 @@
 
 	/* ---- Katalog harga: hitung otomatis + breakdown rumus ---- */
 	let katalogId = $state('');
+	let katalogOpen = $state(false);
+	let katalogSearch = $state('');
+	const filteredKatalog = $derived(
+		katalogSearch.trim()
+			? data.katalog.filter((k) => k.name.toLowerCase().includes(katalogSearch.trim().toLowerCase()))
+			: data.katalog
+	);
 	let panjang = $state<number | undefined>(undefined);
 	let lebar = $state<number | undefined>(undefined);
 	let qty = $state<number | undefined>(undefined);
@@ -468,12 +478,59 @@
 			<Tags class="h-4 w-4 text-cyan-600" /> Tambah dari katalog harga
 		</p>
 		<div class="grid gap-2 sm:grid-cols-2">
-			<Select bind:value={katalogId}>
-				<option value="">— Pilih item —</option>
-				{#each data.katalog as k (k.id)}
-					<option value={String(k.id)}>{k.name} — {rupiah(k.price)}/{k.unit}</option>
-				{/each}
-			</Select>
+			<div class="relative w-full">
+				<button
+					type="button"
+					onclick={() => (katalogOpen = !katalogOpen)}
+					class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 cursor-pointer"
+				>
+					<span class="truncate">
+						{katalogItem ? `${katalogItem.name} — ${rupiah(katalogItem.price)}/${katalogItem.unit}` : '— Pilih item —'}
+					</span>
+					<ChevronDown class="h-4 w-4 shrink-0 text-slate-400 transition-transform {katalogOpen ? 'rotate-180' : ''}" />
+				</button>
+
+				{#if katalogOpen}
+					<div class="fixed inset-0 z-40" onclick={() => (katalogOpen = false)} aria-hidden="true"></div>
+					<div class="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+						<div class="flex items-center gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+							<Search class="h-4 w-4 shrink-0 text-slate-400" />
+							<input
+								type="text"
+								bind:value={katalogSearch}
+								placeholder="Cari produk atau bahan..."
+								class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+							/>
+							{#if katalogSearch}
+								<button type="button" onclick={() => (katalogSearch = '')} class="text-slate-400 hover:text-slate-600 cursor-pointer">
+									<X class="h-3.5 w-3.5" />
+								</button>
+							{/if}
+						</div>
+						<div class="max-h-60 overflow-y-auto py-1">
+							<button
+								type="button"
+								onclick={() => { katalogId = ''; katalogOpen = false; katalogSearch = ''; }}
+								class="flex w-full items-center px-3 py-2 text-left text-sm text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer"
+							>
+								— Pilih item —
+							</button>
+							{#each filteredKatalog as k (k.id)}
+								<button
+									type="button"
+									onclick={() => { katalogId = String(k.id); katalogOpen = false; katalogSearch = ''; }}
+									class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition hover:bg-cyan-50 dark:hover:bg-cyan-950/40 cursor-pointer {katalogId === String(k.id) ? 'bg-cyan-50 font-semibold text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300' : 'text-slate-700 dark:text-slate-200'}"
+								>
+									<span class="truncate">{k.name}</span>
+									<span class="shrink-0 text-xs text-slate-500 dark:text-slate-400">{rupiah(k.price)}/{k.unit}</span>
+								</button>
+							{:else}
+								<p class="px-3 py-3 text-center text-xs text-slate-400">Item tidak ditemukan</p>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</div>
 			{#if katalogItem?.unit === 'meter'}
 				<div class="grid grid-cols-2 gap-2">
 					<Input type="number" min="0" step="0.1" bind:value={panjang} placeholder="Panjang (m)" />
