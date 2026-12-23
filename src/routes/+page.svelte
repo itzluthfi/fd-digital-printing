@@ -81,7 +81,6 @@
 				/>
 				<div class="leading-tight">
 					<span class="block text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">FD Digital Printing</span>
-					<span class="block text-[11px] sm:text-xs text-blue-600 dark:text-[#38c8ff] font-semibold">Company Profile</span>
 				</div>
 			</a>
 

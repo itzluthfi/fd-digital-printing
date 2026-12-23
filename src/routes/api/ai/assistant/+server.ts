@@ -12,7 +12,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { eq, or } from 'drizzle-orm';
 import { db } from '#lib/server/db';
-import { orders, priceItems } from '#lib/server/db/schema';
+import { orders, priceItems, machines } from '#lib/server/db/schema';
 import { rupiah, tglWaktu, STATUS_LABEL } from '#lib/format';
 import { getProductUrl } from '#lib/products';
 import { aiConfigured } from '#lib/server/ai';
@@ -794,8 +794,18 @@ async function callLlmChat(message: string, history: HistoryMessage[] = []): Pro
 
 	const model = process.env.AI_TEXT_MODEL || 'fd-printing';
 
+	let dbContext = '';
+	try {
+		const liveItems = await db.select({ name: priceItems.name, unit: priceItems.unit, price: priceItems.price }).from(priceItems).all();
+		const liveMachines = await db.select({ nama: machines.nama, kategori: machines.kategoriLabel, status: machines.statusOperasional }).from(machines).where(eq(machines.isActive, true)).all();
+		dbContext = '\n\nDATA KATALOG HARGA REAL-TIME DARI DATABASE:\n' +
+			liveItems.map((i) => `- ${i.name}: Rp ${i.price.toLocaleString('id-ID')}/${i.unit}`).join('\n') +
+			'\n\nDATA MESIN CETAK AKTIF DARI DATABASE:\n' +
+			liveMachines.map((m) => `- ${m.nama} (${m.kategori}) — ${m.status}`).join('\n');
+	} catch {}
+
 	const chatMessages = [
-		{ role: 'system', content: SYSTEM_PROMPT },
+		{ role: 'system', content: SYSTEM_PROMPT + dbContext },
 		...history
 			.slice(-8)
 			.filter((m) => Boolean(m.text || m.content))
@@ -813,20 +823,21 @@ async function callLlmChat(message: string, history: HistoryMessage[] = []): Pro
 				model,
 				stream: false,
 				temperature: 0.4,
-				max_tokens: 150,
+				max_tokens: 800,
 				messages: chatMessages
 			},
-			5000,
+			25000,
 			{ authorization: `Bearer ${key}` }
 		);
 
-		if (status !== 200) return null;
+		if (status !== 200) { console.error('[Dipi LLM] status:', status, text.slice(0, 200)); return null; }
 
-		const cleanJson = extractJson(text);
+		const cleanJson = extractJson(text.replace(/data:\s*\[DONE\]\s*$/i, '').trim());
 		const data = JSON.parse(cleanJson) as { choices?: { message?: { content?: string } }[] };
 		const content = data.choices?.[0]?.message?.content?.trim();
 		return content || null;
-	} catch {
+	} catch (err) {
+		console.error('[Dipi LLM] err:', err);
 		return null;
 	}
 }
@@ -915,7 +926,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const hasProductMention = /(banner|spanduk|flexi|mm|korea|stiker|sticker|vinyl|chromo|brosur|kartu\s*nama|foto)/.test(lower);
 
 	// JIKA USER MAU CHECKOUT ATAU MINTA HITUNG HARGA SPESIFIK
-	if (isCheckoutIntent || hasProductMention || /(\d+(?:[.,]\d+)?)\s*(?:x|\*|kali)\s*(\d+(?:[.,]\d+)?)/.test(lower)) {
+	if (isCheckoutIntent || (!process.env.AI_GATEWAY_KEY && (hasProductMention || /(\d+(?:[.,]\d+)?)\s*(?:x|\*|kali)\s*(\d+(?:[.,]\d+)?)/.test(lower)))) {
 		const queryWithContext = isShortReply && lastDipiMsg ? `${rawMessage} ${lastDipiMsg}` : rawMessage;
 		const calcResult = await toolKalkulasiDanCheckout(queryWithContext, isCheckoutIntent, customerInfo);
 		if (calcResult) {
@@ -1063,6 +1074,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		}
 	}
 
+	if (!process.env.AI_GATEWAY_KEY) {
 	// 4. Cek Pertanyaan Alamat / Lokasi / Peta
 	if (/(alamat|lokasi|dimana|di mana|tempat|daerah|maps|peta|rute|bengkel|workshop)/.test(lower)) {
 		return json(toolInfoToko('alamat'));
@@ -1106,6 +1118,8 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 				}
 			]
 		});
+	}
+
 	}
 
 	// 10. Panggil LLM Chat dengan multi-turn history untuk percakapan alami yang nyambung

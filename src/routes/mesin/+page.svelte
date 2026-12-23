@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import { toast } from 'svelte-sonner';
 	import {
 		ArrowRight,
 		CheckCircle2,
@@ -19,7 +21,11 @@
 		Tag,
 		User,
 		Wrench,
-		Zap
+		Zap,
+		Plus,
+		Pencil,
+		Trash2,
+		X
 	} from 'lucide-svelte';
 	import WhatsappIcon from '#lib/components/WhatsappIcon.svelte';
 	import TelegramIcon from '#lib/components/TelegramIcon.svelte';
@@ -43,6 +49,19 @@
 	}
 
 	const daftarMesin = $derived(data.daftarMesin);
+	const canManage = $derived(data.user?.role === 'owner' || data.user?.role === 'admin');
+	let showMesinModal = $state(false);
+	let editingMesin = $state<any>(null);
+
+	function openTambahMesin() {
+		editingMesin = { nama: '', kategori: 'large-format', tagline: '', statusOperasional: 'Aktif Beroperasi', fungsiKegunaan: '', foto: '/images/mesin-default.jpg' };
+		showMesinModal = true;
+	}
+
+	function openEditMesin(m: any) {
+		editingMesin = { ...m };
+		showMesinModal = true;
+	}
 
 	const daftarKategori = $derived.by(() => {
 		const map = new Map<string, string>();
@@ -155,6 +174,13 @@
 				>
 					Semua Mesin ({daftarMesin.length})
 				</button>
+				{#if canManage}
+					<button type="button" onclick={openTambahMesin} class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">
+						<Plus class="h-3.5 w-3.5" /> Tambah Mesin
+					</button>
+				{/if}
+				<button type="button" class="hidden">
+				</button>
 				{#each daftarKategori as kat}
 					<button
 						type="button"
@@ -222,6 +248,19 @@
 								</span>
 								<span class="rounded-lg bg-emerald-600/90 backdrop-blur-xs px-2.5 py-1 text-[10px] font-bold text-white flex items-center gap-1">
 									<CheckCircle2 class="h-3 w-3" /> {mesin.statusOperasional}
+								</span>
+								{#if canManage}
+									<button type="button" onclick={() => openEditMesin(mesin)} class="ml-1.5 inline-flex items-center rounded bg-slate-100 p-1 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 cursor-pointer" title="Edit Mesin">
+										<Pencil class="h-3 w-3" />
+									</button>
+									<form method="POST" action="?/hapus" use:enhance={() => { return async ({ result, update }) => { if (result.type === 'success') { toast.success('Mesin dihapus'); await update(); } else { toast.error('Gagal menghapus mesin'); } }; }} class="inline">
+										<input type="hidden" name="dbId" value={mesin.dbId} />
+										<button type="submit" onclick={(e) => { if (!confirm('Hapus mesin ini?')) e.preventDefault(); }} class="inline-flex items-center rounded bg-rose-50 p-1 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-400 cursor-pointer" title="Hapus Mesin">
+											<Trash2 class="h-3 w-3" />
+										</button>
+									</form>
+								{/if}
+								<span class="hidden">
 								</span>
 							</div>
 						</div>
@@ -454,3 +493,48 @@
 		</div>
 	</footer>
 </div>
+
+{#if showMesinModal && editingMesin}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+		<div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+				<h3 class="text-base font-bold text-slate-900 dark:text-white">{editingMesin.dbId ? 'Edit Mesin' : 'Tambah Mesin Baru'}</h3>
+				<button type="button" onclick={() => (showMesinModal = false)} class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><X class="h-4 w-4" /></button>
+			</div>
+			<form method="POST" action={editingMesin.dbId ? '?/edit' : '?/tambah'} use:enhance={() => { return async ({ result, update }) => { if (result.type === 'success') { toast.success(editingMesin.dbId ? 'Mesin diperbarui' : 'Mesin ditambahkan'); showMesinModal = false; await update(); } else { toast.error('Gagal menyimpan mesin'); } }; }} class="mt-4 space-y-3 text-sm">
+				{#if editingMesin.dbId}<input type="hidden" name="dbId" value={editingMesin.dbId} />{/if}
+				<div>
+					<label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Mesin</label>
+					<input name="nama" required bind:value={editingMesin.nama} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div class="grid grid-cols-2 gap-2">
+					<div>
+						<label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
+						<select name="kategori" bind:value={editingMesin.kategori} class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
+							<option value="large-format">Large Format</option>
+							<option value="digital-press">Digital Press</option>
+							<option value="offset">Offset Printing</option>
+							<option value="finishing">Finishing</option>
+						</select>
+					</div>
+					<div>
+						<label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+						<input name="statusOperasional" required bind:value={editingMesin.statusOperasional} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+					</div>
+				</div>
+				<div>
+					<label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tagline</label>
+					<input name="tagline" required bind:value={editingMesin.tagline} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+				</div>
+				<div>
+					<label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Fungsi & Kegunaan</label>
+					<textarea name="fungsiKegunaan" rows="3" required bind:value={editingMesin.fungsiKegunaan} class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea>
+				</div>
+				<div class="flex justify-end gap-2 pt-2">
+					<button type="button" onclick={() => (showMesinModal = false)} class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 cursor-pointer">Batal</button>
+					<button type="submit" class="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">Simpan</button>
+				</div>
+			</form>
+		</div>
+	</div>
+{/if}

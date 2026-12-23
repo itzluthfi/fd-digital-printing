@@ -1,9 +1,10 @@
 /**
- * Export CSV — omzet & piutang. Format Excel-friendly (separator `;`, BOM UTF-8).
+ * Export laporan — piutang (.xlsx) & omzet (.csv).
  * Guard: owner/admin.
  */
 import { error } from '@sveltejs/kit';
 import { desc, eq, sql } from 'drizzle-orm';
+import ExcelJS from 'exceljs';
 import type { RequestHandler } from './$types';
 
 import { db } from '#lib/server/db';
@@ -26,6 +27,59 @@ function csvFile(nama: string, header: string[], baris: unknown[][]): Response {
 	return new Response(isi, {
 		headers: {
 			'Content-Type': 'text/csv; charset=utf-8',
+			'Content-Disposition': `attachment; filename="${nama}"`
+		}
+	});
+}
+
+async function piutangExcelFile(nama: string, header: string[], baris: unknown[][]): Promise<Response> {
+	const wb = new ExcelJS.Workbook();
+	const ws = wb.addWorksheet('Laporan Piutang');
+
+	const headerRow = ws.addRow(header);
+	headerRow.height = 24;
+	headerRow.eachCell((cell) => {
+		cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+		cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+		cell.alignment = { vertical: 'middle', horizontal: 'center' };
+		cell.border = {
+			top: { style: 'thin', color: { argb: 'FF1E40AF' } },
+			bottom: { style: 'thin', color: { argb: 'FF1E40AF' } },
+			left: { style: 'thin', color: { argb: 'FF1E40AF' } },
+			right: { style: 'thin', color: { argb: 'FF1E40AF' } }
+		};
+	});
+
+	for (const r of baris) {
+		const row = ws.addRow(r);
+		row.eachCell((cell, colNumber) => {
+			cell.border = {
+				top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+				bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+				left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+				right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+			};
+			cell.alignment = { vertical: 'middle', horizontal: colNumber >= 4 && colNumber <= 6 ? 'right' : 'left' };
+			if (colNumber >= 4 && colNumber <= 6) {
+				cell.numFmt = '#,##0';
+			}
+		});
+	}
+
+	ws.columns.forEach((col, i) => {
+		let maxLen = header[i]?.length ?? 10;
+		for (const r of baris) {
+			const val = r[i] ?? '';
+			const len = typeof val === 'number' ? val.toLocaleString('id-ID').length : String(val).length;
+			if (len > maxLen) maxLen = len;
+		}
+		col.width = Math.max(10, maxLen + 4);
+	});
+
+	const buffer = await wb.xlsx.writeBuffer();
+	return new Response(buffer, {
+		headers: {
+			'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 			'Content-Disposition': `attachment; filename="${nama}"`
 		}
 	});
@@ -64,9 +118,9 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 			.from(receivables)
 			.leftJoin(customers, eq(receivables.customerId, customers.id))
 			.orderBy(desc(receivables.id));
-		return csvFile(
-			`piutang-${new Date().toISOString().slice(0, 10)}.csv`,
-			['ID', 'Pelanggan', 'Telepon', 'Total', 'Dibayar', 'Sisa', 'Jatuh tempo', 'Status'],
+		return await piutangExcelFile(
+			`piutang-${new Date().toISOString().slice(0, 10)}.xlsx`,
+			['ID', 'Pelanggan', 'Telepon', 'Total', 'Dibayar', 'Sisa', 'Jatuh Tempo', 'Status'],
 			rows.map((r) => [
 				r.id,
 				r.nama ?? '-',
@@ -80,7 +134,6 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		);
 	}
 
-	// Default: omzet per periode
 	const periode = ['harian', 'mingguan', 'bulanan'].includes(url.searchParams.get('periode') ?? '')
 		? (url.searchParams.get('periode') as string)
 		: 'harian';

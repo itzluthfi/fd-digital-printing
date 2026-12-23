@@ -193,7 +193,7 @@
 		</Button>
 	</form>
 	<Button variant="outline" size="sm" href="/api/export?jenis=piutang">
-		<Download class="h-3.5 w-3.5 mr-1" /> Unduh CSV
+		<Download class="h-3.5 w-3.5 mr-1" /> Unduh Excel
 	</Button>
 </PageHeader>
 

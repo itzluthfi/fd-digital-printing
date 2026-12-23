@@ -7,6 +7,7 @@
 		CalendarCheck,
 		CheckCircle2,
 		ExternalLink,
+		Eye,
 		FileText,
 		MessageSquare,
 		Receipt,
@@ -16,6 +17,8 @@
 		X
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
+
+	let detailOrder = $state<any>(null);
 
 	/** Bentuk hasil action yang dipakai handler enhance. */
 	type ActionOutcome = {
@@ -500,6 +503,14 @@
 		{:else if c.key === 'aksi'}
 			<div class="flex flex-col items-end gap-1.5">
 				<div class="flex items-center gap-1">
+					<button
+						type="button"
+						onclick={() => (detailOrder = order)}
+						class="flex h-7 w-7 items-center justify-center rounded border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+						title="Lihat detail order"
+					>
+						<Eye class="h-3.5 w-3.5" />
+					</button>
 					{#if berikutnya(order.status)}
 						{@const next = berikutnya(order.status)}
 						<form method="POST" action="?/lanjut" use:enhance={lanjutkan(order)} class="inline">
@@ -686,4 +697,46 @@
 			pendingAmbilOrder = null;
 		}}
 	/>
+{/if}
+
+{#if detailOrder}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+		<div class="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+				<div>
+					<h3 class="text-base font-bold text-slate-900 dark:text-white">Detail Order {detailOrder.code ?? "#" + detailOrder.id}</h3>
+					<p class="text-xs text-slate-500">{tglWaktu(detailOrder.createdAt)}</p>
+				</div>
+				<button type="button" onclick={() => (detailOrder = null)} class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 cursor-pointer">
+					<X class="h-4 w-4" />
+				</button>
+			</div>
+			<div class="mt-4 space-y-2.5 text-sm">
+				<div class="flex justify-between"><span class="text-slate-500">Status</span><Badge variant={STATUS_BADGE[detailOrder.status]}>{STATUS_LABEL[detailOrder.status] ?? detailOrder.status}</Badge></div>
+				<div class="flex justify-between"><span class="text-slate-500">Pelanggan</span><span class="font-medium text-slate-900 dark:text-white">{detailOrder.customerName ?? "-"}</span></div>
+				{#if detailOrder.customerPhone}<div class="flex justify-between"><span class="text-slate-500">Telepon</span><span>{detailOrder.customerPhone}</span></div>{/if}
+				{#if detailOrder.janjiSelesai}<div class="flex justify-between"><span class="text-slate-500">Janji Selesai</span><span>{tgl(detailOrder.janjiSelesai)}</span></div>{/if}
+				<div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+					<p class="text-xs font-semibold text-slate-500 mb-1">Deskripsi Pesanan</p>
+					<p class="text-slate-800 dark:text-slate-200">{detailOrder.description ?? "-"}</p>
+				</div>
+				{#if !data.isOperator}
+					<div class="flex justify-between border-t border-slate-200 pt-2.5 dark:border-slate-800">
+						<span class="text-slate-500">Total</span>
+						<span class="font-bold text-slate-900 dark:text-white">{rupiah(detailOrder.total)}</span>
+					</div>
+					<div class="flex justify-between">
+						<span class="text-slate-500">Pembayaran</span>
+						<span class="font-semibold {detailOrder.isLunas ? 'text-emerald-600' : 'text-amber-600'}">{detailOrder.isLunas ? "Lunas" : "Sisa " + rupiah(detailOrder.sisaTagihan)}</span>
+					</div>
+				{/if}
+			</div>
+			<div class="mt-5 flex justify-end gap-2">
+				<a href="/kasir/invoice/{detailOrder.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+					<Receipt class="h-3.5 w-3.5" /> Buka Invoice
+				</a>
+				<Button type="button" size="sm" onclick={() => (detailOrder = null)}>Tutup</Button>
+			</div>
+		</div>
+	</div>
 {/if}

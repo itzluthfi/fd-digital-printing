@@ -66,7 +66,7 @@
 	let loading = $state(false);
 	let listEl: HTMLDivElement | null = null;
 
-	const QUICK = ['Hitung banner MM 2x1', 'Pesan cetak foto', 'Lokasi toko', 'Jam buka'];
+	const QUICK = ['Pesan cetak foto', 'Lokasi toko', 'Jam buka'];
 
 	onMount(() => {
 		try {
