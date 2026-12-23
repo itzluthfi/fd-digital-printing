@@ -86,6 +86,28 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	/** Majukan status satu tahap: baru → diproses → selesai → diambil. */
+	ubahStatus: async ({ request, locals }) => {
+		const role = locals.user?.role;
+		if (!role || !BOLEH.includes(role)) return fail(403, { message: 'Akses ditolak.' });
+
+		const data = await request.formData();
+		const id = Number(data.get('orderId'));
+		const status = String(data.get('status') ?? '').trim();
+		const janjiSelesai = String(data.get('janjiSelesai') ?? '').trim();
+
+		const VALID = ['baru', 'sedang_diproses', 'siap_diambil', 'selesai', 'dibatalkan'];
+		if (!id || !VALID.includes(status)) {
+			return fail(400, { message: 'Data status tidak valid.' });
+		}
+
+		const updateFields: Record<string, unknown> = { status };
+		if (janjiSelesai) {
+			updateFields.janjiSelesai = janjiSelesai;
+		}
+		await db.update(orders).set(updateFields).where(eq(orders.id, id));
+		return { success: true, message: 'Status pesanan berhasil diperbarui.' };
+	},
+
 	lanjut: async ({ request, locals }) => {
 		const role = locals.user?.role;
 		if (!role || !BOLEH.includes(role)) return fail(403, { message: 'Akses ditolak.' });

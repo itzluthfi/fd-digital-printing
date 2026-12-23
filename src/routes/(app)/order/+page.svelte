@@ -19,6 +19,37 @@
 	import { toast } from 'svelte-sonner';
 
 	let detailOrder = $state<any>(null);
+	let statusModalOrder = $state<any>(null);
+	let statusModalTarget = $state<string>('');
+	let statusModalDate = $state<string>(new Date().toISOString().slice(0, 10));
+
+	const STATUS_OPTIONS = [
+		{ value: 'baru', label: 'Antrean Cetak' },
+		{ value: 'sedang_diproses', label: 'Sedang Diproses' },
+		{ value: 'siap_diambil', label: 'Siap Diambil' },
+		{ value: 'selesai', label: 'Selesai' },
+		{ value: 'dibatalkan', label: 'Dibatalkan' }
+	];
+
+	async function handleStatusChange(order: any, newStatus: string) {
+		if (newStatus === order.status) return;
+		if (newStatus === 'sedang_diproses' || (newStatus === 'siap_diambil' && !order.janjiSelesai)) {
+			statusModalOrder = order;
+			statusModalTarget = newStatus;
+			statusModalDate = order.janjiSelesai || new Date().toISOString().slice(0, 10);
+			return;
+		}
+		const fd = new FormData();
+		fd.set('orderId', String(order.id));
+		fd.set('status', newStatus);
+		const res = await fetch('?/ubahStatus', { method: 'POST', body: fd });
+		if (res.ok) {
+			toast.success('Status pesanan diperbarui');
+			await invalidateAll();
+		} else {
+			toast.error('Gagal mengubah status');
+		}
+	}
 
 	/** Bentuk hasil action yang dipakai handler enhance. */
 	type ActionOutcome = {
@@ -501,77 +532,43 @@
 				>
 			{/if}
 		{:else if c.key === 'aksi'}
-			<div class="flex flex-col items-end gap-1.5">
-				<div class="flex items-center gap-1">
-					<button
-						type="button"
-						onclick={() => (detailOrder = order)}
-						class="flex h-7 w-7 items-center justify-center rounded border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
-						title="Lihat detail order"
-					>
-						<Eye class="h-3.5 w-3.5" />
-					</button>
-					{#if berikutnya(order.status)}
-						{@const next = berikutnya(order.status)}
-						<form method="POST" action="?/lanjut" use:enhance={lanjutkan(order)} class="inline">
-							<input type="hidden" name="orderId" value={order.id} />
-							<Button
-								type="submit"
-								size="sm"
-								variant={order.status === 'baru' ? 'default' : 'outline'}
-								class="h-7 px-2.5 text-xs font-semibold"
-							>
-								<ArrowRight class="h-3.5 w-3.5 mr-1" />
-								<span>{labelAksiBerikutnya(next)}</span>
-							</Button>
-						</form>
-					{:else}
-						<form method="POST" action="?/kirimUlang" use:enhance={kirimUlang()} class="inline">
-							<input type="hidden" name="orderId" value={order.id} />
-							<Button type="submit" size="sm" variant="outline" class="h-7 px-2 text-xs" title="Kirim ulang notifikasi ke pelanggan">
-								<Send class="h-3 w-3" /> Kirim ulang
-							</Button>
-						</form>
-					{/if}
-
-					{#if order.customerPhone}
-						{@const waUrl = waLinkCustomer(order)}
-						{#if waUrl}
-							<a
-								href={waUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								title="Hubungi pelanggan via WhatsApp"
-								class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-800 dark:bg-green-950/40 dark:text-green-400 transition"
-							>
-								<MessageSquare class="h-3.5 w-3.5" />
-							</a>
-						{/if}
-					{/if}
-				</div>
-
-				<form
-					method="POST"
-					action="?/janji"
-					use:enhance={simpanJanji(order)}
-					class="flex items-center justify-end gap-1"
+			<div class="flex items-center justify-end gap-1.5">
+				<button
+					type="button"
+					onclick={() => (detailOrder = order)}
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+					title="Lihat detail order"
 				>
-					<input type="hidden" name="orderId" value={order.id} />
-					<input
-						type="date"
-						name="janjiSelesai"
-						value={order.janjiSelesai ?? ''}
-						title="Ubah janji selesai pengerjaan"
-						class="h-7 rounded border border-slate-300 bg-white px-1 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-					/>
-					<button
-						type="submit"
-						class="flex h-7 w-7 items-center justify-center rounded border border-slate-200 text-slate-500 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-						title="Simpan janji selesai"
-					>
-						<CalendarCheck class="h-3.5 w-3.5" />
-					</button>
-				</form>
+					<Eye class="h-3.5 w-3.5" />
+				</button>
+				<select
+					value={order.status}
+					onchange={(e) => {
+						const val = e.currentTarget.value;
+						e.currentTarget.value = order.status;
+						handleStatusChange(order, val);
+					}}
+					class="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-800 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 cursor-pointer"
+					aria-label="Ubah status pesanan"
+				>
+					{#each STATUS_OPTIONS as opt}
+						<option value={opt.value}>{opt.label}</option>
+					{/each}
+				</select>
+				{#if order.customerPhone}
+					{@const waUrl = waLinkCustomer(order)}
+					{#if waUrl}
+						<a
+							href={waUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400"
+							title="Hubungi pelanggan via WhatsApp"
+						>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.15-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.14 1.02-2.43.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.44.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.36 1.45.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>
+						</a>
+					{/if}
+				{/if}
 			</div>
 		{/if}
 	{/snippet}
@@ -737,6 +734,56 @@
 				</a>
 				<Button type="button" size="sm" onclick={() => (detailOrder = null)}>Tutup</Button>
 			</div>
+		</div>
+	</div>
+{/if}
+
+{#if statusModalOrder}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+		<div class="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+				<h3 class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi &amp; Janji Selesai</h3>
+				<button type="button" onclick={() => (statusModalOrder = null)} class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+					<X class="h-4 w-4" />
+				</button>
+			</div>
+			<form
+				method="POST"
+				action="?/ubahStatus"
+				use:enhance={() => {
+					return async ({ result, update }) => {
+						if (result.type === 'success') {
+							toast.success('Status & janji selesai diperbarui');
+							statusModalOrder = null;
+							await update();
+						} else {
+							toast.error('Gagal memperbarui status');
+						}
+					};
+				}}
+				class="mt-4 space-y-3 text-sm"
+			>
+				<input type="hidden" name="orderId" value={statusModalOrder.id} />
+				<input type="hidden" name="status" value={statusModalTarget} />
+				<p class="text-slate-600 dark:text-slate-300">
+					Ubah status <strong>{statusModalOrder.code ?? '#' + statusModalOrder.id}</strong> ke <strong>{STATUS_OPTIONS.find((o) => o.value === statusModalTarget)?.label ?? statusModalTarget}</strong>.
+				</p>
+				<div>
+					<Label for="modal-janji" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tanggal Janji Selesai</Label>
+					<input
+						id="modal-janji"
+						type="date"
+						name="janjiSelesai"
+						bind:value={statusModalDate}
+						required
+						class="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+					/>
+				</div>
+				<div class="flex justify-end gap-2 pt-2">
+					<Button type="button" variant="outline" size="sm" onclick={() => (statusModalOrder = null)}>Batal</Button>
+					<Button type="submit" size="sm">Simpan &amp; Ubah Status</Button>
+				</div>
+			</form>
 		</div>
 	</div>
 {/if}
