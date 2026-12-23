@@ -488,7 +488,7 @@
 			<Tags class="h-4 w-4 text-cyan-600" /> Tambah dari katalog harga
 		</p>
 		<div class="grid gap-2 sm:grid-cols-2">
-			<div class="relative w-full">
+			<div class="relative w-full sm:col-span-2">
 				<button
 					type="button"
 					onclick={() => (katalogOpen = !katalogOpen)}
