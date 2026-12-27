@@ -81,7 +81,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 			b.createdAt.localeCompare(a.createdAt)
 	);
 
-	return { role, isOperator: role === 'operator', orders: denganSla };
+	// Operator hanya mengerjakan antrean produksi yang sudah lunas
+	const visibleOrders = role === 'operator' ? denganSla.filter((o) => o.isLunas) : denganSla;
+
+	return { role, isOperator: role === 'operator', orders: visibleOrders };
 };
 
 export const actions: Actions = {
@@ -266,5 +269,39 @@ export const actions: Actions = {
 			.set({ janjiSelesai: janji || null })
 			.where(eq(orders.id, id));
 		return { ok: true };
+	},
+
+	/** Catat kendala produksi pada pesanan (owner/admin/operator). */
+	kendala: async ({ request, locals }) => {
+		const role = locals.user?.role;
+		if (!role || !BOLEH.includes(role)) return fail(403, { message: 'Akses ditolak.' });
+
+		const data = await request.formData();
+		const id = Number(data.get('orderId'));
+		const catatan = String(data.get('kendala') ?? '').trim().slice(0, 300);
+		if (!id) return fail(400, { message: 'Order tidak valid.' });
+		if (!catatan) return fail(400, { message: 'Tuliskan kendala produksi terlebih dahulu.' });
+
+		const cur = await db
+			.select({
+				id: orders.id,
+				code: orders.code,
+				description: orders.description,
+				customerName: customers.name
+			})
+			.from(orders)
+			.leftJoin(customers, eq(orders.customerId, customers.id))
+			.where(eq(orders.id, id))
+			.get();
+		if (!cur) return fail(404, { message: 'Order tidak ditemukan.' });
+
+		const updatedDesc = `${cur.description} [KENDALA: ${catatan}]`;
+		await db.update(orders).set({ description: updatedDesc }).where(eq(orders.id, id));
+
+		notifyAdmins(
+			`<b>⚠️ Kendala Produksi Order ${esc(cur.code ?? `#${id}`)}</b>\nPelanggan: ${esc(cur.customerName ?? '-')}\nKendala: ${esc(catatan)}`
+		).catch(() => {});
+
+		return { ok: true, orderId: id };
 	}
 };

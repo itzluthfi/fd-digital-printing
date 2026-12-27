@@ -21,7 +21,7 @@
 	import TelegramIcon from '#lib/components/TelegramIcon.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import GuestOrderModal from '#lib/components/GuestOrderModal.svelte';
-	import { getProductImageUrl } from '#lib/products';
+	import { getProductImageUrl, isConsultationProduct } from '#lib/products';
 	import { rupiah } from '#lib/format';
 	import { cart } from '#lib/cart.svelte';
 	import type { PageProps } from './$types';
@@ -90,7 +90,7 @@
 	/>
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
+<div class="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
 	<!-- Navbar Header -->
 	<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 dark:bg-slate-900/95 dark:border-slate-800 backdrop-blur-md transition-colors">
 		<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:py-3">
@@ -227,6 +227,7 @@
 
 		{#snippet productCard(item: (typeof data.items)[number], horizontal = false)}
 			{@const photoUrl = getProductImageUrl(item)}
+			{@const isKonsultasi = isConsultationProduct(item)}
 			<div
 				class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-xs hover:border-[#2563eb]/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 {horizontal
 					? 'w-[185px] sm:w-[225px] shrink-0 snap-start'
@@ -240,6 +241,13 @@
 						class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
 						loading="lazy"
 					/>
+					<span
+						class="absolute top-2 left-2 rounded-lg px-2 py-0.5 text-[10px] font-bold shadow-xs backdrop-blur-xs {isKonsultasi
+							? 'bg-amber-500/95 text-white'
+							: 'bg-emerald-600/95 text-white'}"
+					>
+						{isKonsultasi ? 'Konsultasi' : 'Siap Checkout'}
+					</span>
 					<span class="absolute bottom-2 right-2 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs px-2 py-0.5 text-[10px] font-bold text-slate-800 dark:text-slate-200 shadow-xs">
 						{item.unit}
 					</span>

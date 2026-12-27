@@ -6,7 +6,7 @@ import { customers, orders, priceItems } from '#lib/server/db/schema';
 import { buatKodeOrder } from '#lib/server/order-code';
 import { esc, notifyAdmins } from '#lib/server/bot/api';
 import { rupiah } from '#lib/format';
-import { decodeProductId } from '#lib/products';
+import { decodeProductId, getExtraFinishingFee } from '#lib/products';
 import { getNextSequentialUniqueCode } from '#lib/server/unique-code';
 
 import { checkRateLimit, extractClientIp } from '#lib/server/ratelimit';
@@ -100,13 +100,13 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		if (!item) return json({ success: false, message: 'Produk tidak ditemukan.' }, { status: 404 });
 
 		// Hitung subtotal & total
-		let calculatedSubtotal = 0;
+		let effectiveQty = qty;
 		if (item.unit === 'meter') {
 			const luasM2 = Math.max(1, panjang * lebar);
-			calculatedSubtotal = Math.round(item.price * luasM2 * qty);
-		} else {
-			calculatedSubtotal = Math.round(item.price * qty);
+			effectiveQty = luasM2 * qty;
 		}
+		const extraFinishingFee = getExtraFinishingFee(finishing, item.unit, effectiveQty);
+		const calculatedSubtotal = Math.round(item.price * effectiveQty) + extraFinishingFee;
 
 		if (calculatedSubtotal <= 0) {
 			return json({ success: false, message: 'Total harga tidak valid.' }, { status: 400 });

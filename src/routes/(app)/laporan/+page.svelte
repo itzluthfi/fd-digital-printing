@@ -21,6 +21,19 @@
 
 	let metodeFilter = $state('semua');
 	let q = $state('');
+	let dari = $state(data.dari);
+	let sampai = $state(data.sampai);
+
+	$effect(() => {
+		dari = data.dari;
+		sampai = data.sampai;
+	});
+
+	const exportHref = $derived(
+		data.periode === 'kustom'
+			? `/api/export?jenis=omzet&dari=${data.dari}&sampai=${data.sampai}`
+			: `/api/export?jenis=omzet&periode=${data.periode}`
+	);
 
 	const metodeChips = [{ key: 'semua', label: 'Semua Metode' }, ...Object.entries(METODE_LABEL).map(([key, label]) => ({ key, label }))];
 
@@ -57,24 +70,48 @@
 
 <PageHeader title="Laporan Omzet" />
 
-<!-- Period Tabs & Export Toolbar -->
+<!-- Period Tabs & Custom Date Range & Export Toolbar -->
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-	<div class="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900 shadow-xs">
-		{#each tabs as t (t.key)}
-			<a
-				href="/laporan?periode={t.key}"
-				class={cn(
-					'rounded-lg px-4 py-1.5 text-center text-xs sm:text-sm font-semibold transition-colors',
-					data.periode === t.key
-						? 'bg-[#00aeef] text-white shadow-xs'
-						: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800'
-				)}
-			>
-				{t.label}
-			</a>
-		{/each}
+	<div class="flex flex-wrap items-center gap-2">
+		<div class="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900 shadow-xs">
+			{#each tabs as t (t.key)}
+				<a
+					href="/laporan?periode={t.key}"
+					class={cn(
+						'rounded-lg px-4 py-1.5 text-center text-xs sm:text-sm font-semibold transition-colors',
+						data.periode === t.key
+							? 'bg-[#00aeef] text-white shadow-xs'
+							: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800'
+					)}
+				>
+					{t.label}
+				</a>
+			{/each}
+		</div>
+
+		<form method="GET" action="/laporan" class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900 shadow-xs">
+			<input type="hidden" name="periode" value="kustom" />
+			<input
+				type="date"
+				name="dari"
+				aria-label="Tanggal mulai"
+				bind:value={dari}
+				class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+			/>
+			<span class="text-xs text-slate-400">s/d</span>
+			<input
+				type="date"
+				name="sampai"
+				aria-label="Tanggal akhir"
+				bind:value={sampai}
+				class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+			/>
+			<Button type="submit" size="sm" variant={data.periode === 'kustom' ? 'default' : 'outline'} class="h-8 px-3 text-xs">
+				Filter
+			</Button>
+		</form>
 	</div>
-	<Button variant="outline" size="sm" href={`/api/export?jenis=omzet&periode=${data.periode}`}>
+	<Button variant="outline" size="sm" href={exportHref}>
 		<Download class="h-3.5 w-3.5 mr-1" /> Unduh CSV
 	</Button>
 </div>
@@ -91,7 +128,13 @@
 	<div class="rounded-xl border border-sky-300 bg-sky-50 p-3.5 shadow-xs dark:border-sky-800 dark:bg-sky-950/60">
 		<p class="text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">Total Omzet</p>
 		<p class="mt-1 text-lg sm:text-xl font-black text-sky-900 dark:text-sky-100">{rupiah(data.grandTotal)}</p>
-		<p class="text-xs text-sky-700 dark:text-sky-300 mt-0.5">Periode {data.periode} (sejak {tgl(data.mulai)})</p>
+		<p class="text-xs text-sky-700 dark:text-sky-300 mt-0.5">
+			{#if data.periode === 'kustom'}
+				{tgl(data.dari)} s/d {tgl(data.sampai)}
+			{:else}
+				Periode {data.periode} (sejak {tgl(data.mulai)})
+			{/if}
+		</p>
 	</div>
 </div>
 

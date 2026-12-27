@@ -69,12 +69,12 @@
 							isStaff && { href: '/notifikasi', label: 'Notifikasi', icon: Bell }
 						].filter(Boolean) as NavItem[]
 					},
-					role === 'owner' && {
+					isStaff && {
 						title: 'SISTEM TOKO',
 						items: [
-							{ href: '/pengguna', label: 'Kelola Staf', icon: UserCog },
-							{ href: '/pengaturan', label: 'Pengaturan', icon: Settings }
-						]
+							role === 'owner' && { href: '/pengguna', label: 'Kelola Staf', icon: UserCog },
+							{ href: '/pengaturan', label: role === 'owner' ? 'Pengaturan' : 'Profil & QRIS', icon: Settings }
+						].filter(Boolean) as NavItem[]
 					}
 				].filter(Boolean) as NavGroup[]
 	);

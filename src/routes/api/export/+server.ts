@@ -134,9 +134,29 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		);
 	}
 
+	const dariParam = url.searchParams.get('dari')?.trim() ?? '';
+	const sampaiParam = url.searchParams.get('sampai')?.trim() ?? '';
+	const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+	const hasCustom = dateRe.test(dariParam) || dateRe.test(sampaiParam);
+
 	const periode = ['harian', 'mingguan', 'bulanan'].includes(url.searchParams.get('periode') ?? '')
 		? (url.searchParams.get('periode') as string)
 		: 'harian';
+
+	let whereClause;
+	let fileTag = periode;
+	if (hasCustom) {
+		const d1 = dateRe.test(dariParam) ? dariParam : new Date().toISOString().slice(0, 10);
+		const d2 = dateRe.test(sampaiParam) ? sampaiParam : d1;
+		const [startStr, endStr] = d1 <= d2 ? [d1, d2] : [d2, d1];
+		const startIso = new Date(`${startStr}T00:00:00`).toISOString();
+		const endIso = new Date(`${endStr}T23:59:59.999`).toISOString();
+		whereClause = sql`${payments.paidAt} >= ${startIso} and ${payments.paidAt} <= ${endIso}`;
+		fileTag = `${startStr}-sd-${endStr}`;
+	} else {
+		whereClause = sql`${payments.paidAt} >= ${rangeStart(periode)}`;
+	}
+
 	const rows = await db
 		.select({
 			paidAt: payments.paidAt,
@@ -149,10 +169,10 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		.from(payments)
 		.leftJoin(orders, eq(payments.orderId, orders.id))
 		.leftJoin(customers, eq(orders.customerId, customers.id))
-		.where(sql`${payments.paidAt} >= ${rangeStart(periode)}`)
+		.where(whereClause)
 		.orderBy(desc(payments.paidAt));
 	return csvFile(
-		`omzet-${periode}-${new Date().toISOString().slice(0, 10)}.csv`,
+		`omzet-${fileTag}-${new Date().toISOString().slice(0, 10)}.csv`,
 		['Tanggal', 'Kode order', 'Pelanggan', 'Deskripsi', 'Metode', 'Jumlah'],
 		rows.map((r) => [
 			r.paidAt.slice(0, 16).replace('T', ' '),

@@ -25,14 +25,20 @@ import { db } from '#lib/server/db';
 import { waOutbox } from '#lib/server/db/schema';
 import { count, eq } from 'drizzle-orm';
 import { botConfigured, botSendMessage, esc, syncTelegramBotCommands } from '#lib/server/bot/api';
-import { getGitHubConfig } from '#lib/server/github';
+import { COMPANY_INFO } from '#lib/data/company';
 import { sendDatabaseBackupToTelegram } from '#lib/server/backup';
 
 const MAKS_BYTE = 2 * 1024 * 1024; // 2 MB
 const TIPE_OK = ['image/png', 'image/jpeg'];
 
+function canManageBasicSettings(role?: string | null): boolean {
+	return role === 'owner' || role === 'admin';
+}
+
 export const load: PageServerLoad = async ({ locals }) => {
-	if (locals.user?.role !== 'owner') throw error(403, 'Akses ditolak');
+	const role = locals.user?.role;
+	if (!canManageBasicSettings(role)) throw error(403, 'Akses ditolak');
+	const isOwner = role === 'owner';
 
 	const wa = await whatsappStatus();
 	const [queued] = await db.select({ n: count() }).from(waOutbox).where(eq(waOutbox.status, 'queued'));
@@ -40,8 +46,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const [failed] = await db.select({ n: count() }).from(waOutbox).where(eq(waOutbox.status, 'failed'));
 
 	const telegram = await getTelegramSettings();
+	const { getGitHubConfig } = await import('#lib/server/github');
 	const github = await getGitHubConfig();
 	const heartbeatUrl = await getHeartbeatUrl();
+
+	const profil = {
+		nama: (await getSetting('company_nama')) || COMPANY_INFO.nama,
+		tagline: (await getSetting('company_tagline')) || COMPANY_INFO.tagline,
+		alamat: (await getSetting('company_alamat')) || COMPANY_INFO.alamatLengkap,
+		whatsapp: (await getSetting('company_whatsapp')) || COMPANY_INFO.whatsappDisplay,
+		jamKerja: (await getSetting('company_jam_kerja')) || COMPANY_INFO.jamOperasional.hariKerja,
+		rekening: (await getSetting('company_rekening')) || ''
+	};
 
 	// Konfigurasi AI Gateway (Nine-Router)
 	const aiGatewayUrl = (await getSetting('ai_gateway_url')) || 'https://mj9.sir-l.web.id/v1';
@@ -50,6 +66,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const aiVisionModel = (await getSetting('ai_vision_model')) || 'openai/gpt-4o-mini';
 
 	return {
+		isOwner,
+		profil,
 		qrisAda: qrisTersedia(),
 		qrisUrl: QRIS_URL,
 		wa,
@@ -74,9 +92,35 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	/** Upload gambar QRIS toko (PNG/JPG, maks 2 MB). */
+	/** Simpan Company Profile & Info Rekening (owner & admin). */
+	simpanProfil: async ({ request, locals }) => {
+		if (!canManageBasicSettings(locals.user?.role)) return fail(403, { message: 'Akses ditolak.' });
+
+		const fd = await request.formData();
+		const nama = String(fd.get('nama') ?? '').trim();
+		const tagline = String(fd.get('tagline') ?? '').trim();
+		const alamat = String(fd.get('alamat') ?? '').trim();
+		const whatsapp = String(fd.get('whatsapp') ?? '').trim();
+		const jamKerja = String(fd.get('jamKerja') ?? '').trim();
+		const rekening = String(fd.get('rekening') ?? '').trim();
+
+		if (!nama || !alamat) {
+			return fail(400, { message: 'Nama perusahaan dan alamat wajib diisi.' });
+		}
+
+		await setSetting('company_nama', nama);
+		await setSetting('company_tagline', tagline);
+		await setSetting('company_alamat', alamat);
+		await setSetting('company_whatsapp', whatsapp);
+		await setSetting('company_jam_kerja', jamKerja);
+		await setSetting('company_rekening', rekening);
+
+		return { ok: true, message: 'Company Profile & rekening berhasil disimpan.' };
+	},
+
+	/** Upload gambar QRIS toko (PNG/JPG, maks 2 MB) — owner & admin. */
 	uploadQris: async ({ request, locals }) => {
-		if (locals.user?.role !== 'owner') return fail(403, { message: 'Akses ditolak.' });
+		if (!canManageBasicSettings(locals.user?.role)) return fail(403, { message: 'Akses ditolak.' });
 
 		const fd = await request.formData();
 		const file = fd.get('qris');
@@ -97,9 +141,9 @@ export const actions: Actions = {
 		return { ok: true };
 	},
 
-	/** Hapus gambar QRIS toko. */
+	/** Hapus gambar QRIS toko — owner & admin. */
 	hapusQris: async ({ locals }) => {
-		if (locals.user?.role !== 'owner') return fail(403, { message: 'Akses ditolak.' });
+		if (!canManageBasicSettings(locals.user?.role)) return fail(403, { message: 'Akses ditolak.' });
 		try {
 			if (existsSync(QRIS_FILE)) await unlink(QRIS_FILE);
 			await setSetting('qris_ada', '0');

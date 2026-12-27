@@ -37,9 +37,10 @@
 @layer base {
 	html {
 		font-family: var(--font-sans);
+		overflow-x: hidden;
 	}
 	body {
-		@apply bg-slate-100 text-slate-900 antialiased;
+		@apply bg-slate-100 text-slate-900 antialiased overflow-x-hidden;
 	}
 }
 

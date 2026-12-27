@@ -353,3 +353,62 @@ export function getProductSlug(item: { id: number; name: string }): string {
 export function getProductUrl(item: { id: number; name: string }): string {
 	return `/produk/${getProductSlug(item)}`;
 }
+
+/* ------------------------------------------------------------------ */
+/* Biaya Tambahan Finishing & Klasifikasi Produk                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Hitung biaya satuan untuk satu opsi tambahan finishing.
+ */
+export function getSingleExtraFinishingUnitFee(opt: string, unit: string): number {
+	const lower = (opt || '').toLowerCase();
+	if (lower.includes('laminasi glossy') || lower.includes('laminasi doff') || lower.includes('matte')) {
+		return unit === 'meter' ? 10000 : 3000;
+	}
+	if (lower.includes('die cut')) {
+		return 2500;
+	}
+	if (
+		lower.includes('mata ayam') ||
+		lower.includes('kolong') ||
+		lower.includes('selongsong') ||
+		lower.includes('lipat') ||
+		lower.includes('sudut membulat') ||
+		lower.includes('round')
+	) {
+		return 1500;
+	}
+	return 1000;
+}
+
+/**
+ * Hitung total biaya tambahan finishing dari daftar ekstra atau string finishing gabungan ("utama + ekstra1 + ...").
+ */
+export function getExtraFinishingFee(
+	extraOrCombined: string[] | string,
+	unit: string,
+	effectiveQty: number
+): number {
+	const extras = Array.isArray(extraOrCombined)
+		? extraOrCombined
+		: extraOrCombined
+				.split(' + ')
+				.map((s) => s.trim())
+				.filter(Boolean)
+				.slice(1);
+	if (extras.length === 0) return 0;
+	const qty = Math.max(1, effectiveQty);
+	return extras.reduce((sum, opt) => sum + Math.round(getSingleExtraFinishingUnitFee(opt, unit) * qty), 0);
+}
+
+/**
+ * Menentukan apakah produk memerlukan konsultasi terlebih dahulu (tidak langsung checkout)
+ * atau siap checkout langsung (harga satuan pasti > 0).
+ */
+export function isConsultationProduct(item: { price: number; name?: string; category?: string | null }): boolean {
+	if (!item.price || item.price <= 0) return true;
+	const cat = (item.category ?? '').toLowerCase();
+	const name = (item.name ?? '').toLowerCase();
+	return cat.includes('konsultasi') || cat.includes('custom') || name.includes('konsultasi');
+}

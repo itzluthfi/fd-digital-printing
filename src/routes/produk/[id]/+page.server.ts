@@ -8,7 +8,7 @@ import { buatKodeOrder } from '#lib/server/order-code';
 import { esc, notifyAdmins } from '#lib/server/bot/api';
 import { QRIS_URL } from '#lib/server/settings';
 import { rupiah } from '#lib/format';
-import { decodeProductId, getProductSlug, getProductUrl, slugify } from '#lib/products';
+import { decodeProductId, getExtraFinishingFee, getProductSlug, getProductUrl, slugify } from '#lib/products';
 import { checkRateLimit, extractClientIp } from '#lib/server/ratelimit';
 import { validatePhone, validateSafeUrl, validateText } from '#lib/server/sanitizer';
 
@@ -156,15 +156,15 @@ export const actions: Actions = {
 		if (!item) return fail(404, { message: 'Produk tidak ditemukan.' });
 
 		// Hitung subtotal & total
-		let calculatedSubtotal = 0;
+		let effectiveQty = qty;
 		if (item.unit === 'meter') {
 			const p = Math.max(0.1, panjang);
 			const l = Math.max(0.1, lebar);
 			const luasM2 = Math.max(1, p * l);
-			calculatedSubtotal = Math.round(item.price * luasM2 * qty);
-		} else {
-			calculatedSubtotal = Math.round(item.price * qty);
+			effectiveQty = luasM2 * qty;
 		}
+		const extraFinishingFee = getExtraFinishingFee(finishing, item.unit, effectiveQty);
+		const calculatedSubtotal = Math.round(item.price * effectiveQty) + extraFinishingFee;
 
 		if (calculatedSubtotal <= 0) return fail(400, { message: 'Total harga tidak valid.' });
 

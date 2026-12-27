@@ -84,8 +84,12 @@
 	type Order = (typeof data.orders)[number];
 
 	let filter = $state<string>('semua');
-	let bayarFilter = $state<'semua' | 'lunas' | 'belum_lunas'>('semua');
+	let bayarFilter = $state<'semua' | 'lunas' | 'belum_lunas'>('lunas');
 	let q = $state('');
+
+	// Kendala produksi modal state
+	let kendalaModalOrder = $state<Order | null>(null);
+	let kendalaText = $state('');
 
 	// Bulk selection state
 	let selectedIds = $state<number[]>([]);
@@ -359,46 +363,48 @@
 			{/each}
 		</div>
 
-		<!-- Pelunasan Chips -->
-		<div class="flex flex-wrap items-center gap-1.5">
-			<span class="mr-1 text-xs font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">Pelunasan:</span>
-			<button
-				type="button"
-				onclick={() => (bayarFilter = 'semua')}
-				class={cn(
-					'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
-					bayarFilter === 'semua'
-						? 'border-slate-800 bg-slate-800 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
-						: 'border-slate-300 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-				)}
-			>
-				Semua ({bayarCounts.semua})
-			</button>
-			<button
-				type="button"
-				onclick={() => (bayarFilter = 'lunas')}
-				class={cn(
-					'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
-					bayarFilter === 'lunas'
-						? 'border-emerald-600 bg-emerald-600 text-white'
-						: 'border-slate-300 bg-white text-slate-600 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-emerald-400'
-				)}
-			>
-				✅ Sudah Lunas ({bayarCounts.lunas})
-			</button>
-			<button
-				type="button"
-				onclick={() => (bayarFilter = 'belum_lunas')}
-				class={cn(
-					'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
-					bayarFilter === 'belum_lunas'
-						? 'border-amber-600 bg-amber-600 text-white'
-						: 'border-slate-300 bg-white text-slate-600 hover:text-amber-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-amber-400'
-				)}
-			>
-				⚠️ Ada Sisa Tagihan ({bayarCounts.belum_lunas})
-			</button>
-		</div>
+		<!-- Pelunasan Chips (hanya untuk owner/admin; operator hanya melihat antrean lunas) -->
+		{#if !data.isOperator}
+			<div class="flex flex-wrap items-center gap-1.5">
+				<span class="mr-1 text-xs font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">Pelunasan:</span>
+				<button
+					type="button"
+					onclick={() => (bayarFilter = 'semua')}
+					class={cn(
+						'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+						bayarFilter === 'semua'
+							? 'border-slate-800 bg-slate-800 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
+							: 'border-slate-300 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+					)}
+				>
+					Semua ({bayarCounts.semua})
+				</button>
+				<button
+					type="button"
+					onclick={() => (bayarFilter = 'lunas')}
+					class={cn(
+						'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+						bayarFilter === 'lunas'
+							? 'border-emerald-600 bg-emerald-600 text-white'
+							: 'border-slate-300 bg-white text-slate-600 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-emerald-400'
+					)}
+				>
+					✅ Sudah Lunas ({bayarCounts.lunas})
+				</button>
+				<button
+					type="button"
+					onclick={() => (bayarFilter = 'belum_lunas')}
+					class={cn(
+						'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+						bayarFilter === 'belum_lunas'
+							? 'border-amber-600 bg-amber-600 text-white'
+							: 'border-slate-300 bg-white text-slate-600 hover:text-amber-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-amber-400'
+					)}
+				>
+					⚠️ Ada Sisa Tagihan ({bayarCounts.belum_lunas})
+				</button>
+			</div>
+		{/if}
 	</div>
 </div>
 
@@ -477,13 +483,15 @@
 			<div class="flex flex-col">
 				<div class="flex items-center gap-1.5">
 					<span class="font-bold text-slate-900 dark:text-white">{order.code ?? `#${order.id}`}</span>
-					<a
-						href="/kasir/invoice/{order.id}"
-						class="text-slate-400 hover:text-[#00aeef] transition"
-						title="Buka Invoice"
-					>
-						<Receipt class="h-3.5 w-3.5" />
-					</a>
+					{#if !data.isOperator}
+						<a
+							href="/kasir/invoice/{order.id}"
+							class="text-slate-400 hover:text-[#00aeef] transition"
+							title="Buka Invoice"
+						>
+							<Receipt class="h-3.5 w-3.5" />
+						</a>
+					{/if}
 				</div>
 				<span class="text-[11px] text-slate-500 dark:text-slate-400">{tglWaktu(order.createdAt)}</span>
 			</div>
@@ -506,6 +514,11 @@
 					<span>File Desain</span>
 					<ExternalLink class="h-2.5 w-2.5 opacity-60" />
 				</a>
+			{:else}
+				<span class="mt-1.5 inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+					<FileText class="h-3 w-3 opacity-60" />
+					<span>Belum ada tautan file desain</span>
+				</span>
 			{/if}
 		{:else if c.key === 'total'}
 			<div class="flex flex-col items-end">
@@ -533,6 +546,17 @@
 			{/if}
 		{:else if c.key === 'aksi'}
 			<div class="flex items-center justify-end gap-1.5">
+				<button
+					type="button"
+					onclick={() => {
+						kendalaModalOrder = order;
+						kendalaText = '';
+					}}
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400 cursor-pointer"
+					title="Catat kendala produksi"
+				>
+					<AlertTriangle class="h-3.5 w-3.5" />
+				</button>
 				<button
 					type="button"
 					onclick={() => (detailOrder = order)}
@@ -578,9 +602,11 @@
 			<div>
 				<div class="flex items-center gap-1.5">
 					<p class="font-bold text-slate-900 dark:text-white">{order.code ?? `#${order.id}`}</p>
-					<a href="/kasir/invoice/{order.id}" class="text-slate-400 hover:text-[#00aeef]">
-						<Receipt class="h-3.5 w-3.5" />
-					</a>
+					{#if !data.isOperator}
+						<a href="/kasir/invoice/{order.id}" class="text-slate-400 hover:text-[#00aeef]">
+							<Receipt class="h-3.5 w-3.5" />
+						</a>
+					{/if}
 				</div>
 				<p class="text-xs text-slate-400">{tglWaktu(order.createdAt)}</p>
 			</div>
@@ -622,6 +648,12 @@
 					>
 						<FileText class="h-3 w-3" /> File Desain <ExternalLink class="h-2.5 w-2.5" />
 					</a>
+				</div>
+			{:else}
+				<div class="pt-1">
+					<span class="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+						<FileText class="h-3 w-3 opacity-60" /> Belum ada tautan file desain
+					</span>
 				</div>
 			{/if}
 		</div>
@@ -728,10 +760,27 @@
 					</div>
 				{/if}
 			</div>
-			<div class="mt-5 flex justify-end gap-2">
-				<a href="/kasir/invoice/{detailOrder.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-					<Receipt class="h-3.5 w-3.5" /> Buka Invoice
-				</a>
+			<div class="mt-5 flex flex-wrap justify-end gap-2">
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					class="border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+					onclick={() => {
+						if (detailOrder) {
+							kendalaModalOrder = detailOrder;
+							kendalaText = '';
+							detailOrder = null;
+						}
+					}}
+				>
+					<AlertTriangle class="h-3.5 w-3.5 mr-1" /> Catat Kendala
+				</Button>
+				{#if !data.isOperator}
+					<a href="/kasir/invoice/{detailOrder.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+						<Receipt class="h-3.5 w-3.5" /> Buka Invoice
+					</a>
+				{/if}
 				<Button type="button" size="sm" onclick={() => (detailOrder = null)}>Tutup</Button>
 			</div>
 		</div>
@@ -782,6 +831,71 @@
 				<div class="flex justify-end gap-2 pt-2">
 					<Button type="button" variant="outline" size="sm" onclick={() => (statusModalOrder = null)}>Batal</Button>
 					<Button type="submit" size="sm">Simpan &amp; Ubah Status</Button>
+				</div>
+			</form>
+		</div>
+	</div>
+{/if}
+
+{#if kendalaModalOrder}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+		<div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+			<div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+				<h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+					<AlertTriangle class="h-4 w-4 text-amber-600" />
+					<span>Catat Kendala Produksi</span>
+				</h3>
+				<button type="button" onclick={() => (kendalaModalOrder = null)} class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+					<X class="h-4 w-4" />
+				</button>
+			</div>
+			<form
+				method="POST"
+				action="?/kendala"
+				use:enhance={() => {
+					return async ({ result, update }) => {
+						if (result.type === 'success') {
+							toast.success('Kendala produksi dicatat & diteruskan ke admin');
+							kendalaModalOrder = null;
+							kendalaText = '';
+							await update();
+						} else {
+							toast.error('Gagal mencatat kendala produksi');
+						}
+					};
+				}}
+				class="mt-4 space-y-3 text-sm"
+			>
+				<input type="hidden" name="orderId" value={kendalaModalOrder.id} />
+				<p class="text-xs text-slate-500 dark:text-slate-400">
+					Order: <strong class="text-slate-800 dark:text-slate-200">{kendalaModalOrder.code ?? '#' + kendalaModalOrder.id}</strong> — {kendalaModalOrder.customerName ?? '-'}
+				</p>
+				<div class="flex flex-wrap gap-1.5">
+					{#each ['File pecah / resolusi rendah', 'Ukuran file tidak sesuai', 'Stok bahan habis', 'Menunggu konfirmasi warna', 'Mesin sedang maintenance'] as preset}
+						<button
+							type="button"
+							onclick={() => (kendalaText = preset)}
+							class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:border-amber-400 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+						>
+							{preset}
+						</button>
+					{/each}
+				</div>
+				<div>
+					<Label for="kendala-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Keterangan Kendala</Label>
+					<textarea
+						id="kendala-input"
+						name="kendala"
+						rows="3"
+						required
+						bind:value={kendalaText}
+						placeholder="Jelaskan kendala produksi yang ditemukan..."
+						class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+					></textarea>
+				</div>
+				<div class="flex justify-end gap-2 pt-2">
+					<Button type="button" variant="outline" size="sm" onclick={() => (kendalaModalOrder = null)}>Batal</Button>
+					<Button type="submit" size="sm">Simpan Kendala</Button>
 				</div>
 			</form>
 		</div>

@@ -50,7 +50,7 @@ export const COMPANY_INFO = {
 		lng: 112.7634
 	},
 	googleMapsQuery: 'FD Digital Printing, Jl. Raya Wadungasri No. 42',
-	googleMapsEmbed: 'https://www.google.com/maps?q=FD+Digital+Printing,+Jl.+Raya+Wadungasri+No.+42&output=embed',
+	googleMapsEmbed: 'https://www.openstreetmap.org/export/embed.html?bbox=112.7584%2C-7.3512%2C112.7684%2C-7.3452&layer=mapnik&marker=-7.3482%2C112.7634',
 	googleMapsLink: 'https://www.google.com/maps/search/?api=1&query=FD+Digital+Printing,+Jl.+Raya+Wadungasri+No.+42'
 };
 

@@ -100,7 +100,7 @@
 	/>
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
+<div class="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
 	<!-- Navbar Header -->
 	<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 dark:bg-slate-900/90 dark:border-slate-800 backdrop-blur-md transition-colors">
 		<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:py-3">
@@ -234,7 +234,7 @@
 					<!-- Header Card: Inti Informasi Mesin -->
 					<div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
 						<!-- Foto Mesin -->
-						<div class="lg:col-span-4 relative bg-slate-100 dark:bg-slate-800 aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto overflow-hidden min-h-[220px]">
+						<div class="min-w-0 lg:col-span-4 relative bg-slate-100 dark:bg-slate-800 aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto overflow-hidden min-h-[220px]">
 							<img
 								src={mesin.foto}
 								alt={`Foto ${mesin.nama}`}
@@ -266,7 +266,7 @@
 						</div>
 
 						<!-- Konten Inti Mesin -->
-						<div class="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
+						<div class="min-w-0 lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
 							<div>
 								<div class="flex items-center justify-between gap-2">
 									<span class="text-xs font-bold text-[#2563eb] uppercase tracking-wider">

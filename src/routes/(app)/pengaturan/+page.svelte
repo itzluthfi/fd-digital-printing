@@ -31,7 +31,25 @@
 
 	let { data }: PageProps = $props();
 
-	let tabAktif = $state<'semua' | 'telegram' | 'qris' | 'devops' | 'wa'>('semua');
+	let tabAktif = $state<'semua' | 'profil' | 'telegram' | 'qris' | 'devops' | 'wa'>('semua');
+	let savingProfil = $state(false);
+	let profilNama = $state('');
+	let profilTagline = $state('');
+	let profilAlamat = $state('');
+	let profilWhatsapp = $state('');
+	let profilJamKerja = $state('');
+	let profilRekening = $state('');
+
+	$effect(() => {
+		if (data.profil) {
+			profilNama = data.profil.nama;
+			profilTagline = data.profil.tagline;
+			profilAlamat = data.profil.alamat;
+			profilWhatsapp = data.profil.whatsapp;
+			profilJamKerja = data.profil.jamKerja;
+			profilRekening = data.profil.rekening;
+		}
+	});
 	let uploading = $state(false);
 	let deleting = $state(false);
 	let savingTelegram = $state(false);
@@ -236,7 +254,7 @@
 	}
 
 	$effect(() => {
-		if (tabAktif === 'wa' || tabAktif === 'semua') {
+		if (data.isOwner && (tabAktif === 'wa' || tabAktif === 'semua')) {
 			pollWaStatus();
 			pollingInterval = setInterval(pollWaStatus, 3500);
 			return () => {
@@ -316,7 +334,7 @@
 	}
 </script>
 
-<PageHeader title="Pengaturan Sistem" />
+<PageHeader title={data.isOwner ? 'Pengaturan Sistem' : 'Company Profile & QRIS'} />
 
 <!-- Tab Navigasi Kategori Pengaturan -->
 <div class="mb-6 flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3 dark:border-slate-800">
@@ -334,16 +352,30 @@
 	</button>
 	<button
 		type="button"
-		onclick={() => (tabAktif = 'telegram')}
+		onclick={() => (tabAktif = 'profil')}
 		class={cn(
 			'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
-			tabAktif === 'telegram'
-				? 'bg-blue-600 text-white shadow-xs'
+			tabAktif === 'profil'
+				? 'bg-cyan-600 text-white shadow-xs'
 				: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
 		)}
 	>
-		<Bot class="h-3.5 w-3.5" /> Telegram Bot & Tim
+		🏢 Company Profile & Rekening
 	</button>
+	{#if data.isOwner}
+		<button
+			type="button"
+			onclick={() => (tabAktif = 'telegram')}
+			class={cn(
+				'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
+				tabAktif === 'telegram'
+					? 'bg-blue-600 text-white shadow-xs'
+					: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+			)}
+		>
+			<Bot class="h-3.5 w-3.5" /> Telegram Bot & Tim
+		</button>
+	{/if}
 	<button
 		type="button"
 		onclick={() => (tabAktif = 'qris')}
@@ -356,35 +388,93 @@
 	>
 		<QrCode class="h-3.5 w-3.5" /> QRIS Toko
 	</button>
-	<button
-		type="button"
-		onclick={() => (tabAktif = 'devops')}
-		class={cn(
-			'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
-			tabAktif === 'devops'
-				? 'bg-purple-600 text-white shadow-xs'
-				: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-		)}
-	>
-		<HardDrive class="h-3.5 w-3.5" /> DevOps & Backup
-	</button>
-	<button
-		type="button"
-		onclick={() => (tabAktif = 'wa')}
-		class={cn(
-			'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
-			tabAktif === 'wa'
-				? 'bg-green-600 text-white shadow-xs'
-				: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
-		)}
-	>
-		<MessageCircle class="h-3.5 w-3.5" /> WhatsApp Gateway
-	</button>
+	{#if data.isOwner}
+		<button
+			type="button"
+			onclick={() => (tabAktif = 'devops')}
+			class={cn(
+				'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
+				tabAktif === 'devops'
+					? 'bg-purple-600 text-white shadow-xs'
+					: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+			)}
+		>
+			<HardDrive class="h-3.5 w-3.5" /> DevOps & Backup
+		</button>
+		<button
+			type="button"
+			onclick={() => (tabAktif = 'wa')}
+			class={cn(
+				'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer',
+				tabAktif === 'wa'
+					? 'bg-green-600 text-white shadow-xs'
+					: 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+			)}
+		>
+			<MessageCircle class="h-3.5 w-3.5" /> WhatsApp Gateway
+		</button>
+	{/if}
 </div>
+
+{#if tabAktif === 'semua' || tabAktif === 'profil'}
+	<section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+		<h2 class="text-sm font-semibold text-slate-900 dark:text-white">🏢 Company Profile & Rekening Transfer</h2>
+		<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+			Kelola informasi identitas toko, kontak WhatsApp, jam operasional, dan nomor rekening bank untuk pembayaran.
+		</p>
+		<form
+			method="POST"
+			action="?/simpanProfil"
+			use:enhance={() => {
+				savingProfil = true;
+				return async ({ result, update }) => {
+					savingProfil = false;
+					if (result.type === 'success') {
+						toast.success('Company Profile & rekening disimpan.');
+						await update();
+					} else if (result.type === 'failure') {
+						toast.error(String(result.data?.message ?? 'Gagal menyimpan profil.'));
+					}
+				};
+			}}
+			class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
+		>
+			<div>
+				<Label for="profil-nama" class="text-xs">Nama Toko / Perusahaan</Label>
+				<input id="profil-nama" name="nama" type="text" required bind:value={profilNama} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div>
+				<Label for="profil-wa" class="text-xs">Nomor WhatsApp</Label>
+				<input id="profil-wa" name="whatsapp" type="text" bind:value={profilWhatsapp} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div class="sm:col-span-2">
+				<Label for="profil-tagline" class="text-xs">Tagline</Label>
+				<input id="profil-tagline" name="tagline" type="text" bind:value={profilTagline} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div class="sm:col-span-2">
+				<Label for="profil-alamat" class="text-xs">Alamat Lengkap</Label>
+				<input id="profil-alamat" name="alamat" type="text" required bind:value={profilAlamat} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div>
+				<Label for="profil-jam" class="text-xs">Jam Operasional</Label>
+				<input id="profil-jam" name="jamKerja" type="text" bind:value={profilJamKerja} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div>
+				<Label for="profil-rek" class="text-xs">Rekening Bank (No. Rekening &amp; Atas Nama)</Label>
+				<input id="profil-rek" name="rekening" type="text" placeholder="Contoh: BCA 1234567890 a.n. FD Digital Printing" bind:value={profilRekening} class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800" />
+			</div>
+			<div class="sm:col-span-2 flex justify-end pt-1">
+				<Button type="submit" size="sm" disabled={savingProfil}>
+					{savingProfil ? 'Menyimpan…' : 'Simpan Company Profile & Rekening'}
+				</Button>
+			</div>
+		</form>
+	</section>
+{/if}
 
 <div class={tabAktif === 'semua' ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'max-w-3xl space-y-6'}>
 	<!-- KOLOM KIRI: TELEGRAM & KOMUNITAS TOKO -->
-	{#if tabAktif === 'semua' || tabAktif === 'telegram'}
+	{#if data.isOwner && (tabAktif === 'semua' || tabAktif === 'telegram')}
 	<div class="space-y-6">
 		<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
 			<div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -827,7 +917,7 @@
 		</section>
 		{/if}
 
-		{#if tabAktif === 'semua' || tabAktif === 'wa'}
+		{#if data.isOwner && (tabAktif === 'semua' || tabAktif === 'wa')}
 		<!-- WhatsApp Gateway & CS Bot Dipi -->
 		<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
 			<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -1055,7 +1145,7 @@
 		</section>
 		{/if}
 
-		{#if tabAktif === 'semua' || tabAktif === 'devops'}
+		{#if data.isOwner && (tabAktif === 'semua' || tabAktif === 'devops')}
 		<!-- DevOps: Offsite Backup, Staging & Heartbeat Monitoring -->
 		<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
 			<div>

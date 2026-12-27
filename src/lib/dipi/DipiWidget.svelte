@@ -360,6 +360,11 @@
 					sectionDebounceTimer = window.setTimeout(() => {
 						const now = Date.now();
 						if (chatOpen || isDragging) return;
+						// Di layar ponsel, jangan tampilkan balon otomatis di section profil agar tidak menutupi tab Sejarah
+						if (typeof window !== 'undefined' && window.innerWidth < 640 && bestId === 'profil') {
+							say(null);
+							return;
+						}
 
 						const dialogue = getRandomDialogue(bestId, bubble);
 						if (dialogue) {
@@ -637,8 +642,11 @@
 >
 	<!-- balon ucapan adaptif (sembunyikan saat chat terbuka) -->
 	{#if bubble && !chatOpen}
-		<div
-			class="dipi-bubble absolute w-48 sm:w-64 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 sm:p-3 text-[11px] sm:text-[13px] leading-relaxed text-slate-700 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95 dark:text-slate-200 pointer-events-none"
+		<button
+			type="button"
+			onclick={() => say(null)}
+			aria-label="Tutup balon pesan Dipi"
+			class="dipi-bubble text-left absolute w-44 sm:w-64 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 sm:p-3 text-[11px] sm:text-[13px] leading-relaxed text-slate-700 shadow-xl backdrop-blur-md dark:border-slate-700/80 dark:bg-slate-900/95 dark:text-slate-200 pointer-events-auto cursor-pointer"
 			class:bottom-full={!showBelow}
 			class:mb-3={!showBelow}
 			class:top-full={showBelow}
@@ -665,7 +673,7 @@
 					class:right-6={dock === 'right'}
 				></div>
 			{/if}
-		</div>
+		</button>
 	{/if}
 
 	<!-- gelembung Zzz saat tidur (sembunyikan saat chat terbuka) -->

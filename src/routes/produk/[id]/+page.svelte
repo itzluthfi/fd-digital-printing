@@ -34,7 +34,15 @@
 	import GuestOrderModal from '#lib/components/GuestOrderModal.svelte';
 	import { saveGuestOrder } from '#lib/guest-orders';
 	import { cart } from '#lib/cart.svelte';
-	import { getProductGallery, getProductSpecs, getWholesaleTiers, calculateTieredPrice } from '#lib/products';
+	import {
+		getProductGallery,
+		getProductSpecs,
+		getWholesaleTiers,
+		calculateTieredPrice,
+		getExtraFinishingFee,
+		getSingleExtraFinishingUnitFee,
+		isConsultationProduct
+	} from '#lib/products';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -195,9 +203,17 @@
 		return qty;
 	});
 
+	const isKonsultasi = $derived(isConsultationProduct(data.item));
 	const wholesaleTiers = $derived(getWholesaleTiers(data.item.price, data.item.unit));
 	const tieredPricing = $derived(calculateTieredPrice(data.item.price, data.item.unit, effectiveQty));
-	const calculatedTotal = $derived(tieredPricing.total);
+	const extraFinishingFee = $derived(
+		getExtraFinishingFee(
+			selectedExtraFinishings.filter((f) => f !== selectedFinishing),
+			data.item.unit,
+			effectiveQty
+		)
+	);
+	const calculatedTotal = $derived(tieredPricing.total + extraFinishingFee);
 
 	const SATUAN_SINGKAT: Record<string, string> = {
 		meter: '/m²',
@@ -363,6 +379,7 @@
 	}
 
 	function handleBeliLangsung() {
+		if (!validasiForm()) return;
 		cart.addItem({
 			productId: data.item.id,
 			name: data.item.name,
@@ -459,7 +476,7 @@
 	<title>{data.item.name} — FD Digital Printing</title>
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
+<div class="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 antialiased selection:bg-[#2563eb]/20 transition-colors">
 	<!-- Navbar Sticky -->
 	<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 dark:bg-slate-900/95 dark:border-slate-800 backdrop-blur-md">
 		<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
@@ -685,11 +702,20 @@
 
 					<!-- Header Produk & Harga -->
 					<div class="border-b border-slate-100 dark:border-slate-800 pb-4">
-						{#if data.item.category}
-							<span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 text-[#2563eb] dark:bg-sky-950/60 dark:text-cyan-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-								{data.item.category}
+						<div class="flex flex-wrap items-center gap-1.5 mb-2">
+							{#if data.item.category}
+								<span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 text-[#2563eb] dark:bg-sky-950/60 dark:text-cyan-400 text-[11px] font-bold uppercase tracking-wider">
+									{data.item.category}
+								</span>
+							{/if}
+							<span
+								class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider {isKonsultasi
+									? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+									: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'}"
+							>
+								{isKonsultasi ? 'Konsultasi' : 'Siap Checkout'}
 							</span>
-						{/if}
+						</div>
 						<h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">{data.item.name}</h1>
 						<div class="mt-2 flex items-baseline gap-2">
 							<span class="text-2xl sm:text-3xl font-black text-[#2563eb]">{rupiah(data.item.price)}</span>
@@ -934,6 +960,7 @@
 									<div class="flex flex-wrap gap-1.5">
 										{#each specs.finishingOptions.filter((o) => o !== selectedFinishing) as extraOpt}
 											{@const active = selectedExtraFinishings.includes(extraOpt)}
+											{@const unitFee = getSingleExtraFinishingUnitFee(extraOpt, data.item.unit)}
 											<button
 												type="button"
 												onclick={() => toggleExtraFinishing(extraOpt)}
@@ -945,6 +972,7 @@
 													<Check class="h-3 w-3" />
 												{/if}
 												<span>{extraOpt}</span>
+												<span class="text-[10px] opacity-80">(+{rupiah(unitFee)})</span>
 											</button>
 										{/each}
 									</div>
@@ -1077,10 +1105,16 @@
 							<span class="text-slate-500 dark:text-slate-400">Harga Satuan:</span>
 							<span class="font-medium text-slate-700 dark:text-slate-300">{rupiah(data.item.price)} {SATUAN_SINGKAT[data.item.unit] ?? ''}</span>
 						</div>
-						{#if selectedFinishing}
+						{#if combinedFinishing}
+							<div class="flex items-start justify-between gap-2 text-xs">
+								<span class="text-slate-500 dark:text-slate-400 shrink-0">Finishing:</span>
+								<span class="font-semibold text-[#2563eb] text-right">{combinedFinishing}</span>
+							</div>
+						{/if}
+						{#if extraFinishingFee > 0}
 							<div class="flex items-center justify-between text-xs">
-								<span class="text-slate-500 dark:text-slate-400">Finishing:</span>
-								<span class="font-semibold text-[#2563eb]">{selectedFinishing}</span>
+								<span class="text-slate-500 dark:text-slate-400">Tambahan Finishing:</span>
+								<span class="font-semibold text-emerald-600 dark:text-emerald-400">+{rupiah(extraFinishingFee)}</span>
 							</div>
 						{/if}
 						<div class="pt-2.5 border-t border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
