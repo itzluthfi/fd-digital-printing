@@ -25,7 +25,7 @@ const PUBLIC = [
 ];
 const STAFF_ROLES = ['owner', 'admin', 'operator'];
 const ADMIN_ROLES = ['owner', 'admin'];
-const ADMIN_ONLY = ['/kasir', '/piutang', '/pelanggan', '/laporan', '/notifikasi', '/pengeluaran', '/shift'];
+const ADMIN_ONLY = ['/kasir', '/piutang', '/pelanggan', '/laporan', '/notifikasi', '/pengeluaran', '/shift', '/pengaturan'];
 
 function isPublic(path: string): boolean {
 	if (path === '/') return true;
@@ -90,8 +90,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	// Kelola staf & pengaturan: khusus owner
-	if (path === '/pengguna' || path.startsWith('/pengguna/') || path === '/pengaturan' || path.startsWith('/pengaturan/')) {
+	// Kelola staf: khusus owner
+	if (path === '/pengguna' || path.startsWith('/pengguna/')) {
 		if (role !== 'owner') {
 			throw redirect(303, '/dashboard');
 		}
