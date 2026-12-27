@@ -694,13 +694,13 @@
 		</div>
 	</footer>
 
-	<!-- Floating WhatsApp Button -->
+	<!-- Floating WhatsApp Button (Desktop) -->
 	<a
 		href={WA_UMUM}
 		target="_blank"
 		rel="noopener"
 		aria-label="Chat WhatsApp FD Digital Printing"
-		class="fixed right-4 bottom-20 md:bottom-6 sm:right-6 z-40 flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:scale-105 active:scale-95"
+		class="hidden md:flex fixed right-6 bottom-6 z-40 h-13 w-13 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-green-600/30 transition hover:scale-105 active:scale-95"
 	>
 		<WhatsappIcon class="h-6 w-6" />
 	</a>

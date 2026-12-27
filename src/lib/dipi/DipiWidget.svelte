@@ -336,6 +336,17 @@
 					bestId = 'atas';
 				}
 
+				// Di layar ponsel, sembunyikan balon ucapan jika section #profil terlihat agar tidak menutupi tab Sejarah
+				if (window.innerWidth < 640) {
+					const profilEl = document.getElementById('profil');
+					if (profilEl) {
+						const pr = profilEl.getBoundingClientRect();
+						if (pr.top < window.innerHeight && pr.bottom > window.innerHeight * 0.35) {
+							say(null);
+						}
+					}
+				}
+
 				if (bestId && bestId !== activeSection) {
 					const prev = activeSection;
 					activeSection = bestId;
@@ -360,10 +371,14 @@
 					sectionDebounceTimer = window.setTimeout(() => {
 						const now = Date.now();
 						if (chatOpen || isDragging) return;
-						// Di layar ponsel, jangan tampilkan balon otomatis di section profil agar tidak menutupi tab Sejarah
-						if (typeof window !== 'undefined' && window.innerWidth < 640 && bestId === 'profil') {
-							say(null);
-							return;
+						// Di layar ponsel, jangan tampilkan balon otomatis saat section #profil terlihat agar tidak menutupi tab Sejarah
+						if (typeof window !== 'undefined' && window.innerWidth < 640) {
+							const profilEl = document.getElementById('profil');
+							const pr = profilEl?.getBoundingClientRect();
+							if (bestId === 'profil' || (pr && pr.top < window.innerHeight && pr.bottom > window.innerHeight * 0.35)) {
+								say(null);
+								return;
+							}
 						}
 
 						const dialogue = getRandomDialogue(bestId, bubble);

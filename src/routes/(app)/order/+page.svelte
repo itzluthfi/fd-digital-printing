@@ -748,6 +748,23 @@
 				<div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
 					<p class="text-xs font-semibold text-slate-500 mb-1">Deskripsi Pesanan</p>
 					<p class="text-slate-800 dark:text-slate-200">{detailOrder.description ?? "-"}</p>
+					{#if detailOrder.fileUrl}
+						<a
+							href={detailOrder.fileUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="mt-2 inline-flex items-center gap-1 rounded bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 border border-sky-200 hover:bg-sky-100 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800 transition"
+						>
+							<FileText class="h-3.5 w-3.5" />
+							<span>Buka File Desain</span>
+							<ExternalLink class="h-3 w-3 opacity-60" />
+						</a>
+					{:else}
+						<span class="mt-2 inline-flex items-center gap-1 rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+							<FileText class="h-3.5 w-3.5 opacity-60" />
+							<span>Belum ada tautan file desain</span>
+						</span>
+					{/if}
 				</div>
 				{#if !data.isOperator}
 					<div class="flex justify-between border-t border-slate-200 pt-2.5 dark:border-slate-800">
